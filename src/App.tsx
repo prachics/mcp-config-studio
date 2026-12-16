@@ -94,6 +94,14 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => editor.current?.undo()}
+            disabled={isEmpty}
+            className="rounded-md bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700 disabled:opacity-40"
+          >
+            Undo
+          </button>
+          <button
+            type="button"
             onClick={() => setText(EXAMPLE_CONFIG)}
             className="rounded-md bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700"
           >
