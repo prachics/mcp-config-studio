@@ -50,7 +50,7 @@ export function ExportPanel({ config, source, errorCount, hideSecrets }: Props) 
             aria-selected={tool === target}
             onClick={() => setTarget(tool)}
             className={`rounded-md px-3 py-1.5 text-sm ${
-              tool === target ? 'bg-sky-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+              tool === target ? 'bg-sky-700 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
             }`}
           >
             {TOOL_LABELS[tool]}
@@ -82,7 +82,7 @@ export function ExportPanel({ config, source, errorCount, hideSecrets }: Props) 
           </pre>
 
           <div className="flex gap-2">
-            <button type="button" onClick={copy} className="rounded-md bg-sky-600 px-3 py-1.5 text-sm font-medium hover:bg-sky-500">
+            <button type="button" onClick={copy} className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium hover:bg-sky-800">
               {copied ? 'Copied' : 'Copy'}
             </button>
             <button

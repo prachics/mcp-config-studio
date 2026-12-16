@@ -3,12 +3,12 @@ import { analyze } from './analyze'
 import { addServer, deleteServer, duplicateServer, renameServer, replaceServer } from './formats/edit'
 import { EXAMPLE_CONFIG } from './examples'
 import type { McpServer, ToolId } from './model'
-import { APP_NAME, TAGLINE } from './site'
 import { clearState, loadState, saveState } from './storage'
 import { ClearButton } from './ui/ClearButton'
 import { ExportPanel } from './ui/ExportPanel'
 import { FormatPicker } from './ui/FormatPicker'
 import { JsonEditor, type JsonEditorHandle } from './ui/JsonEditor'
+import { Footer, Hero, MoreInfo, Nav } from './ui/Landing'
 import { ProblemsList } from './ui/ProblemsList'
 import { ServerCards } from './ui/ServerCards'
 import { ServerForm } from './ui/ServerForm'
@@ -70,18 +70,25 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-6 py-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">{APP_NAME}</h1>
-          <p className="text-sm text-slate-400">{TAGLINE}</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <FormatPicker detected={analysis.detected} chosen={chosen} onChoose={setChosen} />
+      <Nav />
+      <Hero
+        onPaste={() => editor.current?.focus()}
+        onExample={() => {
+          setText(EXAMPLE_CONFIG)
+          editor.current?.focus()
+        }}
+      />
+      <header
+        id="editor"
+        className="flex scroll-mt-4 flex-wrap items-center justify-between gap-3 border-y border-slate-800 px-6 py-3"
+      >
+        <FormatPicker detected={analysis.detected} chosen={chosen} onChoose={setChosen} />
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={add}
             disabled={!canEdit}
-            className="rounded-md bg-sky-600 px-3 py-1.5 text-sm font-medium hover:bg-sky-500 disabled:opacity-40"
+            className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium hover:bg-sky-800 disabled:opacity-40"
           >
             Add server
           </button>
@@ -156,6 +163,8 @@ export default function App() {
           )}
         </section>
       </main>
+      <MoreInfo onPaste={() => editor.current?.focus()} />
+      <Footer />
     </div>
   )
 }

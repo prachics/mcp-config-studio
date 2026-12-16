@@ -8,6 +8,8 @@ import { secretMask } from './secretMask'
 export interface JsonEditorHandle {
   /** Move the cursor to a 1-based line, select it and scroll it into view. */
   goToLine: (line: number) => void
+  /** Scroll the editor into view and put the cursor in it. */
+  focus: () => void
 }
 
 interface Props {
@@ -74,6 +76,10 @@ export function JsonEditor({ value, onChange, hideSecrets, ref }: Props) {
   }, [hideSecrets])
 
   useImperativeHandle(ref, () => ({
+    focus() {
+      host.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      view.current?.focus()
+    },
     goToLine(line: number) {
       const editor = view.current
       if (!editor) return

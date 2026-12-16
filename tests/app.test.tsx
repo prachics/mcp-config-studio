@@ -201,3 +201,12 @@ describe('App secret masking', () => {
     expect(editorText()).toContain('ghp_example_not_real')
   })
 })
+
+describe('App landing', () => {
+  it('has the promise and loads an example from the hero', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Fix and convert MCP configs for every AI tool.' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Load an example' }))
+    expect(screen.getByText('No problems found.')).toBeTruthy()
+  })
+})
