@@ -6,6 +6,7 @@ import type { McpServer, ToolId } from './model'
 import { APP_NAME, TAGLINE } from './site'
 import { clearState, loadState, saveState } from './storage'
 import { ClearButton } from './ui/ClearButton'
+import { ExportPanel } from './ui/ExportPanel'
 import { FormatPicker } from './ui/FormatPicker'
 import { JsonEditor, type JsonEditorHandle } from './ui/JsonEditor'
 import { ProblemsList } from './ui/ProblemsList'
@@ -134,6 +135,17 @@ export default function App() {
                     onDelete={remove}
                   />
                 ))}
+            </div>
+          )}
+          {analysis.config && analysis.format !== 'unknown' && analysis.config.servers.length > 0 && (
+            <div className="flex flex-col gap-3">
+              <h2 className="text-sm font-medium text-slate-300">Export</h2>
+              <ExportPanel
+                key={analysis.format}
+                config={analysis.config}
+                source={analysis.format}
+                errorCount={errorCount}
+              />
             </div>
           )}
         </section>
