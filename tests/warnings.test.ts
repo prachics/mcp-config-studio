@@ -9,7 +9,7 @@ const cases: [ToolId, string, number, string][] = [
   ['cursor', 'warn-npx-unpinned.json', 6, '"github": npx will run whatever version of "@modelcontextprotocol/server-github" is newest each time. Pin an exact version, like "@modelcontextprotocol/server-github@1.2.3".'],
   ['cursor', 'warn-npx-latest.json', 6, '"github": npx will run whatever version of "@modelcontextprotocol/server-github" is newest each time. Pin an exact version, like "@modelcontextprotocol/server-github@1.2.3".'],
   ['cursor', 'warn-plain-secret-env.json', 6, '"github": GITHUB_TOKEN is pasted as plain text. Use a variable instead, like ${env:GITHUB_TOKEN}, so the secret stays out of this file.'],
-  ['claude-code', 'warn-plain-secret-header.json', 6, '"sentry": the Authorization header is pasted as plain text. Use a variable instead, like ${API_TOKEN}, so the secret stays out of this file.'],
+  ['claude-code', 'warn-plain-secret-header.json', 6, '"sentry": the Authorization header is pasted as plain text. Use a variable instead, like "Bearer ${SENTRY_TOKEN}", so the secret stays out of this file.'],
   ['claude-code', 'warn-unknown-field.json', 5, '"local": "timeoutSeconds" isn\'t a field Claude Code knows, so it may be ignored. It is kept as-is.'],
   ['claude-code', 'warn-sse.json', 4, '"legacy": the sse transport is deprecated in Claude Code. Use "type": "http" if the server supports it.'],
   ['cursor', 'warn-stdio-no-type.json', 3, '"local": Cursor now expects "type": "stdio" for local servers. Add it.'],

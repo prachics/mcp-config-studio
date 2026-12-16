@@ -98,8 +98,9 @@ function convertServer(server: McpServer, target: ExportId, warnings: string[]):
 
   const extras: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(server.extras)) {
-    // The target's own rules decide "type", not the source file's.
-    if (key === 'type') continue
+    // The target's own rules decide "type", not the source file's. Only
+    // Claude Code's "streamable-http" spelling is kept, where it's valid.
+    if (key === 'type' && !(target === 'claude-code' && value === 'streamable-http')) continue
     if (ALL_TOOL_ONLY_FIELDS.has(key) && !TOOL_ONLY_FIELDS[target].includes(key)) {
       warnings.push(`${label}: "${key}" isn't supported by ${toolLabel}${target === 'vscode-copilot' ? "'s Copilot format" : ''}, so it was dropped.`)
     } else {
