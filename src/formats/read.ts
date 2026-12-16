@@ -1,7 +1,7 @@
 import type { McpConfig, McpServer, PromptInput, ToolId, Transport } from '../model'
 import { topLevelKey } from './validate'
 
-const MODELLED = new Set(['type', 'command', 'args', 'env', 'cwd', 'url', 'headers'])
+const MODELLED = new Set(['command', 'args', 'env', 'cwd', 'url', 'headers'])
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -23,16 +23,30 @@ function toStringMap(value: unknown): Record<string, string> {
   return out
 }
 
+/**
+ * Args as a list. A single string such as "-y @scope/pkg" is a common
+ * mistake; split it on spaces so the form shows the args instead of an
+ * empty list (and editing then writes a proper list back).
+ */
+function toArgs(value: unknown): string[] {
+  if (typeof value === 'string') return value.trim() ? value.trim().split(/\s+/) : []
+  if (!Array.isArray(value)) return []
+  return value.flatMap((a) => (typeof a === 'string' ? [a] : typeof a === 'number' ? [String(a)] : []))
+}
+
 function readServer(name: string, raw: Record<string, unknown>): McpServer {
   const extras: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(raw)) {
+    // "type" is kept as an extra too, so a file that spells it out keeps it
+    // even for a tool that doesn't need it. writeServer drops it if the
+    // transport changes.
     if (!MODELLED.has(key)) extras[key] = value
   }
   return {
     name,
     transport: toTransport(raw.type, typeof raw.url === 'string'),
     command: typeof raw.command === 'string' ? raw.command : undefined,
-    args: Array.isArray(raw.args) ? raw.args.filter((a): a is string => typeof a === 'string') : [],
+    args: toArgs(raw.args),
     env: toStringMap(raw.env),
     cwd: typeof raw.cwd === 'string' ? raw.cwd : undefined,
     url: typeof raw.url === 'string' ? raw.url : undefined,

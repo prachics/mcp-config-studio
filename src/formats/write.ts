@@ -19,7 +19,20 @@ export function writeServer(server: McpServer, format: ToolId): Record<string, u
     if (Object.keys(server.headers).length) out.headers = { ...server.headers }
   }
   for (const [key, value] of Object.entries(server.extras)) {
-    if (!(key in out)) out[key] = value
+    if (key in out) continue
+    // Keep a "type" from the file only if it still matches the transport.
+    if (key === 'type' && !typeMatches(value, server)) continue
+    out[key] = value
+  }
+  // Put "type" first, where people expect it.
+  if ('type' in out) {
+    const { type, ...rest } = out
+    return { type, ...rest }
   }
   return out
+}
+
+function typeMatches(type: unknown, server: McpServer): boolean {
+  if (server.transport === 'http') return type === 'http' || type === 'streamable-http'
+  return type === server.transport
 }
