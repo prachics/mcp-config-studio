@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sentry": {
+      "command": "npx",
+      "url": "https://mcp.sentry.dev/mcp"
+    }
+  }
+}

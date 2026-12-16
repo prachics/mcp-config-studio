@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sentry": {
+      "type": "https",
+      "url": "https://mcp.sentry.dev/mcp"
+    }
+  }
+}

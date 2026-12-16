@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "sentry": {
+      "url": "mcp.sentry.dev/mcp"
+    }
+  }
+}
