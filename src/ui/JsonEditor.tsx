@@ -1,8 +1,10 @@
+import { undo } from '@codemirror/commands'
 import { json } from '@codemirror/lang-json'
 import { Compartment, EditorSelection } from '@codemirror/state'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { EditorView, basicSetup } from 'codemirror'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
+import { changedRange } from './changedRange'
 import { secretMask } from './secretMask'
 
 export interface JsonEditorHandle {
@@ -10,6 +12,8 @@ export interface JsonEditorHandle {
   goToLine: (line: number) => void
   /** Scroll the editor into view and put the cursor in it. */
   focus: () => void
+  /** Undo the last change, whether it came from typing or from the form. */
+  undo: () => void
 }
 
 interface Props {
@@ -63,11 +67,15 @@ export function JsonEditor({ value, onChange, hideSecrets, ref }: Props) {
     // The editor is created once; later value changes are synced below.
   }, [])
 
-  // Sync outside changes (such as "Load example") into the editor.
+  // Sync outside changes (such as "Load example" or the form) into the
+  // editor. Only the changed middle part is replaced, so the cursor stays
+  // put and Ctrl+Z undoes a form edit like any other edit.
   useEffect(() => {
     const editor = view.current
-    if (editor && editor.state.doc.toString() !== value) {
-      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } })
+    if (!editor) return
+    const current = editor.state.doc.toString()
+    if (current !== value) {
+      editor.dispatch({ changes: changedRange(current, value), userEvent: 'input.form' })
     }
   }, [value])
 
@@ -79,6 +87,9 @@ export function JsonEditor({ value, onChange, hideSecrets, ref }: Props) {
     focus() {
       host.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
       view.current?.focus()
+    },
+    undo() {
+      if (view.current) undo(view.current)
     },
     goToLine(line: number) {
       const editor = view.current

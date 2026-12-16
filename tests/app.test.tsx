@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { EditorView } from '@codemirror/view'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 
@@ -233,5 +233,53 @@ describe('App feature sections', () => {
     expect(shots).toHaveLength(3)
     for (const shot of shots) expect(shot.getAttribute('alt')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Star on GitHub' })).toBeTruthy()
+  })
+})
+
+describe('App string args (audit bug 1)', () => {
+  const STRING_ARGS = `{
+  "mcpServers": {
+    "dbhub": {
+      "type": "stdio",
+      "command": "npx",
+      "args": "-y @bytebase/dbhub"
+    }
+  }
+}
+`
+  const view = () => EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement)!
+
+  it('shows string args in the form and keeps them, and the type, when an arg is added', () => {
+    localStorage.setItem('mcp-studio:v1', JSON.stringify({ text: STRING_ARGS }))
+    render(<App />)
+    fireEvent.click(within(screen.getByRole('list', { name: 'Servers' })).getByRole('button', { name: /dbhub/ }))
+    expect(screen.getByLabelText('Args 1')).toHaveProperty('value', '-y')
+    expect(screen.getByLabelText('Args 2')).toHaveProperty('value', '@bytebase/dbhub')
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Add arg' }))
+    const server = JSON.parse(view().state.doc.toString()).mcpServers.dbhub
+    expect(server).toEqual({ type: 'stdio', command: 'npx', args: ['-y', '@bytebase/dbhub', ''] })
+  })
+
+  it('lets Ctrl+Z in the editor undo a form edit', async () => {
+    const { undo } = await import('@codemirror/commands')
+    localStorage.setItem('mcp-studio:v1', JSON.stringify({ text: STRING_ARGS }))
+    render(<App />)
+    fireEvent.click(within(screen.getByRole('list', { name: 'Servers' })).getByRole('button', { name: /dbhub/ }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Add arg' }))
+    expect(view().state.doc.toString()).not.toBe(STRING_ARGS)
+    act(() => {
+      undo(view())
+    })
+    expect(view().state.doc.toString()).toBe(STRING_ARGS)
+  })
+
+  it('has an Undo button that undoes a form edit', () => {
+    localStorage.setItem('mcp-studio:v1', JSON.stringify({ text: STRING_ARGS }))
+    render(<App />)
+    fireEvent.click(within(screen.getByRole('list', { name: 'Servers' })).getByRole('button', { name: /dbhub/ }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Add arg' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(view().state.doc.toString()).toBe(STRING_ARGS)
   })
 })
