@@ -2,6 +2,7 @@ import { findNodeAtLocation, getNodeValue, type Node } from 'jsonc-parser'
 import { TOOL_LABELS, type ToolId } from '../model'
 import { parseJson, positionAt } from './parse'
 import type { Problem } from './problems'
+import { serverWarnings } from './warnings'
 
 export const MAX_FILE_BYTES = 1024 * 1024
 
@@ -148,7 +149,13 @@ export function validate(text: string, format: ToolId): Problem[] {
         }
       }
     }
+
+    for (const warning of serverWarnings(name, server, format)) {
+      const at = (warning.field && field(warning.field)?.parent?.children?.[0]) || nameNode
+      problems.push({ severity: 'warning', line: lineOf(at), message: warning.message })
+    }
   }
 
-  return problems
+  // Errors first, then warnings, each in line order.
+  return problems.sort((a, b) => (a.severity === b.severity ? a.line - b.line : a.severity === 'error' ? -1 : 1))
 }
