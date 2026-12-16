@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react'
 import { toFormat } from '../formats/convert'
 import { EXPORT_TARGETS } from '../formats/paths'
 import { TOOL_IDS, TOOL_LABELS, type McpConfig, type ToolId } from '../model'
+import { maskSecrets } from '../secrets'
 
 interface Props {
   config: McpConfig
   /** The tool the config came from, picked as the first target. */
   source: ToolId
   errorCount: number
+  hideSecrets: boolean
 }
 
 function download(text: string, fileName: string) {
@@ -20,7 +22,7 @@ function download(text: string, fileName: string) {
 }
 
 /** Pick a tool and get its exact file, where to save it, and what changed. */
-export function ExportPanel({ config, source, errorCount }: Props) {
+export function ExportPanel({ config, source, errorCount, hideSecrets }: Props) {
   const [target, setTarget] = useState<ToolId>(source)
   const [copied, setCopied] = useState(false)
   const result = useMemo(() => toFormat(config, target), [config, target])
@@ -76,7 +78,7 @@ export function ExportPanel({ config, source, errorCount }: Props) {
             aria-label={`${TOOL_LABELS[target]} config`}
             className="max-h-72 overflow-auto rounded-lg border border-slate-800 bg-[#0b1120] p-3 font-mono text-xs text-slate-200"
           >
-            {result.text}
+            {hideSecrets ? maskSecrets(result.text) : result.text}
           </pre>
 
           <div className="flex gap-2">

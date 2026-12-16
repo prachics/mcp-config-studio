@@ -8,3 +8,8 @@
     @apply rounded-md px-2 text-slate-500 hover:bg-slate-800 hover:text-slate-200;
   }
 }
+
+.cm-secret {
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+}

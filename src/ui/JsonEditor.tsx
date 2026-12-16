@@ -1,8 +1,9 @@
 import { json } from '@codemirror/lang-json'
-import { EditorSelection } from '@codemirror/state'
+import { Compartment, EditorSelection } from '@codemirror/state'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { EditorView, basicSetup } from 'codemirror'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
+import { secretMask } from './secretMask'
 
 export interface JsonEditorHandle {
   /** Move the cursor to a 1-based line, select it and scroll it into view. */
@@ -12,6 +13,8 @@ export interface JsonEditorHandle {
 interface Props {
   value: string
   onChange: (value: string) => void
+  /** Show secret values as dots. */
+  hideSecrets: boolean
   ref?: Ref<JsonEditorHandle>
 }
 
@@ -22,10 +25,12 @@ const theme = EditorView.theme({
   '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
 })
 
-export function JsonEditor({ value, onChange, ref }: Props) {
+export function JsonEditor({ value, onChange, hideSecrets, ref }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
   const initialValue = useRef(value)
+  const initialHide = useRef(hideSecrets)
+  const mask = useRef(new Compartment())
   const onChangeRef = useRef(onChange)
   useLayoutEffect(() => {
     onChangeRef.current = onChange
@@ -40,6 +45,7 @@ export function JsonEditor({ value, onChange, ref }: Props) {
         basicSetup,
         json(),
         oneDark,
+        mask.current.of(initialHide.current ? secretMask : []),
         theme,
         EditorView.contentAttributes.of({ 'aria-label': 'Config JSON' }),
         EditorView.updateListener.of((update) => {
@@ -62,6 +68,10 @@ export function JsonEditor({ value, onChange, ref }: Props) {
       editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } })
     }
   }, [value])
+
+  useEffect(() => {
+    view.current?.dispatch({ effects: mask.current.reconfigure(hideSecrets ? secretMask : []) })
+  }, [hideSecrets])
 
   useImperativeHandle(ref, () => ({
     goToLine(line: number) {

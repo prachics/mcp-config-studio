@@ -176,8 +176,10 @@ describe('App export', () => {
     const output = screen.getByLabelText('VS Code config').textContent ?? ''
     expect(JSON.parse(output).servers.github.type).toBe('stdio')
     expect(screen.getByText('<workspace>/.vscode/mcp.json')).toBeTruthy()
+    expect(output).not.toContain('ghp_example_not_real') // masked on screen
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy' })))
-    expect(writes).toEqual([output])
+    expect(writes).toHaveLength(1)
+    expect(writes[0]).toContain('"GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_example_not_real"') // the real file is copied
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
   })
 
@@ -186,5 +188,16 @@ describe('App export', () => {
     fireEvent.click(screen.getByRole('button', { name: /filesystem/ }))
     fireEvent.change(screen.getByLabelText('Transport'), { target: { value: 'http' } })
     expect(screen.getByText(/before exporting/)).toBeTruthy()
+  })
+})
+
+describe('App secret masking', () => {
+  it('hides secrets in the editor until Show secrets is ticked', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    const editorText = () => document.querySelector('.cm-content')?.textContent ?? ''
+    expect(editorText()).not.toContain('ghp_example_not_real')
+    fireEvent.click(screen.getByLabelText('Show secrets'))
+    expect(editorText()).toContain('ghp_example_not_real')
   })
 })
