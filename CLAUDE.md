@@ -11,7 +11,7 @@ Vite, React 19, TypeScript (strict), Tailwind 4, Zod, CodeMirror 6, Vitest, Oxli
 - Dev server: npm run dev
 - Test all: npm test
 - Test one file: npx vitest run src/formats/cursor.test.ts
-- Lint: npm run lint
+- Lint: npm run lint (Oxlint, warnings fail CI)
 - Typecheck: npm run typecheck
 - Build: npm run build
 
