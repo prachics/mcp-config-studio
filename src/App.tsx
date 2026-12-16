@@ -13,6 +13,7 @@ export default function App() {
   const editor = useRef<JsonEditorHandle>(null)
   const analysis = useMemo(() => analyze(text, chosen), [text, chosen])
   const errorCount = analysis.problems.filter((p) => p.severity === 'error').length
+  const warningCount = analysis.problems.length - errorCount
   const isEmpty = !text.trim()
 
   return (
@@ -41,13 +42,7 @@ export default function App() {
         <section aria-label="Problems panel" className="flex flex-col gap-3">
           <h2 className="flex items-center gap-2 text-sm font-medium text-slate-300">
             Problems
-            {!isEmpty && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs ${errorCount ? 'bg-red-950 text-red-300' : 'bg-emerald-950 text-emerald-300'}`}
-              >
-                {errorCount ? `${errorCount} error${errorCount > 1 ? 's' : ''}` : 'OK'}
-              </span>
-            )}
+            {!isEmpty && <ProblemCount errors={errorCount} warnings={warningCount} />}
           </h2>
           <ProblemsList
             problems={analysis.problems}
@@ -58,5 +53,23 @@ export default function App() {
         </section>
       </main>
     </div>
+  )
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+function ProblemCount({ errors, warnings }: { errors: number; warnings: number }) {
+  if (!errors && !warnings) {
+    return <span className="rounded-full bg-emerald-950 px-2 py-0.5 text-xs text-emerald-300">OK</span>
+  }
+  return (
+    <>
+      {errors > 0 && (
+        <span className="rounded-full bg-red-950 px-2 py-0.5 text-xs text-red-300">{plural(errors, 'error')}</span>
+      )}
+      {warnings > 0 && (
+        <span className="rounded-full bg-amber-950 px-2 py-0.5 text-xs text-amber-300">{plural(warnings, 'warning')}</span>
+      )}
+    </>
   )
 }
