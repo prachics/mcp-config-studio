@@ -1,4 +1,5 @@
 import { TOOL_LABELS, type ToolId } from '../model'
+import { looksSecret } from '../secrets'
 
 /** A warning about one server, before it is given a line number. */
 export interface ServerWarning {
@@ -15,7 +16,6 @@ const KNOWN_FIELDS: Record<ToolId, string[]> = {
 }
 
 const SAFE_NAME = /^[A-Za-z0-9_-]+$/
-const SECRET_NAME = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|AUTH/i
 const HAS_VARIABLE = /\$\{[^}]+\}/
 
 function variableFor(format: ToolId, name: string): string {
@@ -84,7 +84,7 @@ export function serverWarnings(name: string, server: Record<string, unknown>, fo
   // Claude Desktop has no variable syntax, so a plain value is the only option there.
   if (format !== 'claude-desktop') {
     for (const [key, value] of stringEntries(server.env)) {
-      if (value && SECRET_NAME.test(key) && !HAS_VARIABLE.test(value)) {
+      if (value && looksSecret(key) && !HAS_VARIABLE.test(value)) {
         warnings.push({
           field: 'env',
           message: `${label}: ${key} is pasted as plain text. Use a variable instead, like ${variableFor(format, key)}, so the secret stays out of this file.`,
@@ -92,7 +92,7 @@ export function serverWarnings(name: string, server: Record<string, unknown>, fo
       }
     }
     for (const [key, value] of stringEntries(server.headers)) {
-      if (value && SECRET_NAME.test(key) && !HAS_VARIABLE.test(value)) {
+      if (value && looksSecret(key) && !HAS_VARIABLE.test(value)) {
         warnings.push({
           field: 'headers',
           message: `${label}: the ${key} header is pasted as plain text. Use a variable instead, like ${variableFor(format, 'API_TOKEN')}, so the secret stays out of this file.`,
