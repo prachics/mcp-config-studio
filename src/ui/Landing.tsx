@@ -145,7 +145,7 @@ const FEATURES = [
     body: 'One click turns a config into the shape another tool wants, with the path to save it and notes on what changed.',
     points: ['"mcpServers" becomes "servers" for older VS Code files', '${VAR} becomes ${env:VAR} where it has to'],
     image: '/demo/shot-export.webp',
-    alt: 'The export panel with VS Code picked, the converted JSON, and the .vscode/mcp.json save path',
+    alt: 'The export panel with VS Code picked, a note on what it changed, and the converted JSON',
   },
 ]
 
