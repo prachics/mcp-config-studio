@@ -1,3 +1,12 @@
+import { isSecretFlag } from '../secrets'
+import { SecretInput } from './SecretInput'
+
+/** True for a value that follows a secret flag, or is one: "--api-key", "sk-..." or "--token=...". */
+function isSecretArg(values: string[], i: number): boolean {
+  const eq = values[i].indexOf('=')
+  return (i > 0 && isSecretFlag(values[i - 1])) || (eq > 0 && isSecretFlag(values[i].slice(0, eq)))
+}
+
 interface Props {
   label: string
   values: string[]
@@ -13,13 +22,17 @@ export function ListRows({ label, values, onChange, placeholder }: Props) {
       <legend className="mb-1 text-xs font-medium text-slate-400">{label}</legend>
       {values.map((value, i) => (
         <div key={i} className="flex gap-2">
-          <input
-            aria-label={`${label} ${i + 1}`}
-            className="field min-w-0 flex-1 font-mono"
-            placeholder={placeholder}
-            value={value}
-            onChange={(e) => update(i, e.target.value)}
-          />
+          {isSecretArg(values, i) ? (
+            <SecretInput label={`${label} ${i + 1}`} value={value} onChange={(v) => update(i, v)} />
+          ) : (
+            <input
+              aria-label={`${label} ${i + 1}`}
+              className="field min-w-0 flex-1 font-mono"
+              placeholder={placeholder}
+              value={value}
+              onChange={(e) => update(i, e.target.value)}
+            />
+          )}
           <button
             type="button"
             className="icon-button"
