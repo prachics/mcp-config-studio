@@ -29,7 +29,7 @@ export function ProblemsList({ problems, isEmpty, isUnknown, onSelect }: Props) 
               <button
                 type="button"
                 onClick={() => onSelect(problem.line)}
-                className={`w-full rounded-md border px-3 py-2 text-left text-sm hover:bg-slate-800 ${
+                className={`w-full rounded-md border px-3 py-2 text-left text-sm [overflow-wrap:anywhere] hover:bg-slate-800 ${
                   problem.severity === 'error'
                     ? 'border-red-900 text-red-300'
                     : 'border-amber-900 text-amber-300'

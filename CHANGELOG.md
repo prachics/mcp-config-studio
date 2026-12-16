@@ -11,6 +11,8 @@ All notable changes are listed here. The format follows
 - Args written as one string ("-y pkg") show in the form, and + Add arg no longer wipes them
 - Two servers with the same name are reported instead of one silently disappearing
 - The page no longer grows wider than a phone screen once a config loads
+- `{}` or servers without the `mcpServers` wrapper get an error instead of a green OK, and `~/.claude.json` says its project servers aren't checked
+- Long values no longer spill out of the Problems list, and scrollbars are dark
 
 ### Changed
 
@@ -19,6 +21,7 @@ All notable changes are listed here. The format follows
 ### Added
 
 - An Undo button for the editor, which also undoes changes made in the form
+- An app icon, a sticky nav with section links, a skip link, video controls and a trust line under the main button
 
 ## [1.0.0] - 2026-12-16
 
