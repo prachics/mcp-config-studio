@@ -1,0 +1,10 @@
+{
+  "inputs": [],
+  "servers": {
+    "github": {
+      "type": "stdio",
+      "command": "npx",
+      "env": { "GITHUB_TOKEN": "${input:github-token}" }
+    }
+  }
+}
