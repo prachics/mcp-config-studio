@@ -73,6 +73,25 @@ export function validate(text: string, format: ToolId): Problem[] {
     }
   }
 
+  // JSON tools keep only the last of two keys with the same name, so the
+  // first server would vanish without a word.
+  const firstLine = new Map<string, number>()
+  for (const property of serversNode.children ?? []) {
+    const nameNode = property.children?.[0]
+    if (!nameNode) continue
+    const name = String(nameNode.value)
+    const earlier = firstLine.get(name)
+    if (earlier === undefined) firstLine.set(name, lineOf(nameNode))
+    else {
+      problems.push({
+        severity: 'error',
+        line: lineOf(nameNode),
+        server: name,
+        message: `Two servers are named "${name}" (lines ${earlier} and ${lineOf(nameNode)}). ${tool} keeps only the last one, so rename or remove one of them.`,
+      })
+    }
+  }
+
   for (const property of serversNode.children ?? []) {
     const [nameNode, serverNode] = property.children ?? []
     if (!nameNode || !serverNode) continue
