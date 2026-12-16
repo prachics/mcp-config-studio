@@ -5,7 +5,7 @@
 [![CI](https://github.com/prachics/mcp-config-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/prachics/mcp-config-studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**[Try it live →](https://mcp-config-studio.vercel.app)** <!-- TODO: confirm the URL after the first Vercel deploy -->
+**[Try it live →](https://mcp-config-studio.vercel.app)**
 
 <!-- TODO: swap in the 30-second demo GIF (docs/images/demo.gif) once it's recorded -->
 ![MCP Config Studio showing a trailing-comma error on line 11 of a Claude Desktop config](docs/images/screenshot.png)
