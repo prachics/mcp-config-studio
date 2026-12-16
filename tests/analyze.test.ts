@@ -4,7 +4,7 @@ import { readFixture } from './fixtures'
 
 describe('analyze', () => {
   it('returns nothing for empty text', () => {
-    expect(analyze('   ')).toEqual({ detected: 'unknown', format: 'unknown', problems: [] })
+    expect(analyze('   ')).toEqual({ detected: 'unknown', format: 'unknown', problems: [], config: null })
   })
 
   it('still detects the tool when the JSON has a trailing comma', () => {

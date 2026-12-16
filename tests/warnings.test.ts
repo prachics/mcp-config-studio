@@ -17,7 +17,7 @@ const cases: [ToolId, string, number, string][] = [
 
 describe('validate: one fixture per warning', () => {
   it.each(cases)('%s %s', (tool, file, line, message) => {
-    expect(validate(readFixture(tool, file), tool)).toEqual([{ severity: 'warning', line, message }])
+    expect(validate(readFixture(tool, file), tool)).toMatchObject([{ severity: 'warning', line, message }])
   })
 
   it('does not warn about plain secrets in Claude Desktop, which has no variables', () => {

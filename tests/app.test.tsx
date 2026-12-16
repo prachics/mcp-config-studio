@@ -38,3 +38,15 @@ describe('App warnings', () => {
     expect(screen.queryByText(/error/)).toBeNull()
   })
 })
+
+describe('App server cards', () => {
+  it('shows one card per server in the example', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    const cards = screen.getByRole('list', { name: 'Servers' }).querySelectorAll('li')
+    expect(cards).toHaveLength(2)
+    expect(screen.getByText('filesystem')).toBeTruthy()
+    expect(screen.getByText('github')).toBeTruthy()
+    expect(screen.getAllByRole('img', { name: 'No problems' })).toHaveLength(2)
+  })
+})

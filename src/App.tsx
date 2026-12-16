@@ -6,10 +6,12 @@ import { APP_NAME, TAGLINE } from './site'
 import { FormatPicker } from './ui/FormatPicker'
 import { JsonEditor, type JsonEditorHandle } from './ui/JsonEditor'
 import { ProblemsList } from './ui/ProblemsList'
+import { ServerCards } from './ui/ServerCards'
 
 export default function App() {
   const [text, setText] = useState('')
   const [chosen, setChosen] = useState<ToolId | undefined>()
+  const [selected, setSelected] = useState<string | undefined>()
   const editor = useRef<JsonEditorHandle>(null)
   const analysis = useMemo(() => analyze(text, chosen), [text, chosen])
   const errorCount = analysis.problems.filter((p) => p.severity === 'error').length
@@ -39,17 +41,32 @@ export default function App() {
         <section className="h-[70vh] min-h-80" aria-label="Editor">
           <JsonEditor ref={editor} value={text} onChange={setText} />
         </section>
-        <section aria-label="Problems panel" className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-sm font-medium text-slate-300">
-            Problems
-            {!isEmpty && <ProblemCount errors={errorCount} warnings={warningCount} />}
-          </h2>
-          <ProblemsList
-            problems={analysis.problems}
-            isEmpty={isEmpty}
-            isUnknown={analysis.format === 'unknown'}
-            onSelect={(line) => editor.current?.goToLine(line)}
-          />
+        <section aria-label="Problems and servers" className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-slate-300">
+              Problems
+              {!isEmpty && <ProblemCount errors={errorCount} warnings={warningCount} />}
+            </h2>
+            <ProblemsList
+              problems={analysis.problems}
+              isEmpty={isEmpty}
+              isUnknown={analysis.format === 'unknown'}
+              onSelect={(line) => editor.current?.goToLine(line)}
+            />
+          </div>
+          {analysis.config && (
+            <div className="flex flex-col gap-3">
+              <h2 className="text-sm font-medium text-slate-300">
+                Servers <span className="text-slate-500">({analysis.config.servers.length})</span>
+              </h2>
+              <ServerCards
+                servers={analysis.config.servers}
+                problems={analysis.problems}
+                selected={selected}
+                onSelect={setSelected}
+              />
+            </div>
+          )}
         </section>
       </main>
     </div>

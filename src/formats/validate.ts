@@ -78,6 +78,8 @@ export function validate(text: string, format: ToolId): Problem[] {
     if (!nameNode || !serverNode) continue
     const name = String(nameNode.value)
     const label = `"${name}"`
+    const error = (node: Node, message: string) =>
+      problems.push({ severity: 'error', line: lineOf(node), message, server: name })
 
     if (serverNode.type !== 'object') {
       error(nameNode, `${label} must be an object with a command or a url.`)
@@ -152,7 +154,7 @@ export function validate(text: string, format: ToolId): Problem[] {
 
     for (const warning of serverWarnings(name, server, format)) {
       const at = (warning.field && field(warning.field)?.parent?.children?.[0]) || nameNode
-      problems.push({ severity: 'warning', line: lineOf(at), message: warning.message })
+      problems.push({ severity: 'warning', line: lineOf(at), message: warning.message, server: name })
     }
   }
 
