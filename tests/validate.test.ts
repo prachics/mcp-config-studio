@@ -21,6 +21,7 @@ const cases: [ToolId, string, number, string][] = [
   ['claude-desktop', 'broken-remote-server.json', 3, '"sentry" is a remote server, which Claude Desktop doesn\'t read from this file. Add it in Claude Desktop under Settings > Connectors instead.'],
   ['cursor', 'broken-both-command-and-url.json', 3, '"sentry" has both a command and a url. Keep command for a local server or url for a remote one, not both.'],
   ['cursor', 'broken-bad-url.json', 4, '"sentry": url must be a full web address that starts with http:// or https://.'],
+  ['cursor', 'broken-duplicate-name.json', 9, 'Two servers are named "supabase" (lines 3 and 9). Cursor keeps only the last one, so rename or remove one of them.'],
   ['cursor', 'broken-headers-not-strings.json', 5, '"sentry": headers must be an object of text values, like {"Authorization": "Bearer ..."}.'],
   ['claude-code', 'broken-url-no-type.json', 3, '"sentry": Claude Code needs a type for remote servers. Add "type": "http".'],
   ['claude-code', 'broken-bad-type.json', 4, '"sentry": type "https" isn\'t supported by Claude Code. Use "stdio", "http", "sse", "ws" or "streamable-http".'],

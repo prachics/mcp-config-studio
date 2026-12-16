@@ -283,3 +283,13 @@ describe('App string args (audit bug 1)', () => {
     expect(view().state.doc.toString()).toBe(STRING_ARGS)
   })
 })
+
+describe('App duplicate server names (audit bug 2)', () => {
+  it('shows an error instead of silently dropping a server', async () => {
+    const { readFixture } = await import('./fixtures')
+    localStorage.setItem('mcp-studio:v1', JSON.stringify({ text: readFixture('cursor', 'broken-duplicate-name.json') }))
+    render(<App />)
+    expect(screen.getByText(/Two servers are named "supabase"/)).toBeTruthy()
+    expect(screen.getByText('1 error')).toBeTruthy()
+  })
+})
