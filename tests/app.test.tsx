@@ -4,7 +4,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+})
 
 describe('App', () => {
   it('starts empty and asks for a config', () => {
@@ -131,5 +134,27 @@ describe('App server actions', () => {
     expect(value).toHaveProperty('type', 'password')
     fireEvent.click(screen.getByRole('button', { name: 'Show Env value 1' }))
     expect(value).toHaveProperty('type', 'text')
+  })
+})
+
+describe('App saving', () => {
+  const editorText = () => document.querySelector('.cm-content')?.textContent ?? ''
+
+  it('keeps your work after a reload', () => {
+    const first = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    first.unmount()
+    render(<App />)
+    expect(editorText()).toContain('"filesystem"')
+  })
+
+  it('clears everything after two clicks', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Clear everything' }))
+    expect(editorText()).toContain('"filesystem"')
+    fireEvent.click(screen.getByRole('button', { name: 'Click again to clear' }))
+    expect(editorText()).toBe('')
+    expect(localStorage.getItem('mcp-studio:v1')).toBeNull()
   })
 })
