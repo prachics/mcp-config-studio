@@ -27,21 +27,76 @@ interface HeroProps {
 
 export function Hero({ onPaste, onExample }: HeroProps) {
   return (
-    <section className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-6 pt-10 pb-12 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-        Fix and convert MCP configs for every AI tool.
-      </h1>
-      <p className="text-lg text-slate-300">Nothing leaves your browser.</p>
-      <p className="text-slate-400">{TOOLS}. Free and open source.</p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={onPaste} className="rounded-md bg-sky-700 px-4 py-2 font-medium hover:bg-sky-800">
-          Paste your config
-        </button>
-        <button type="button" onClick={onExample} className="rounded-md bg-slate-800 px-4 py-2 hover:bg-slate-700">
-          Load an example
-        </button>
+    <section className="relative overflow-hidden px-6 pt-12 pb-16">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[40rem] bg-[radial-gradient(60%_45%_at_50%_35%,rgba(14,165,233,0.16),transparent)]"
+      />
+      <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
+        <p className="rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1 text-xs text-slate-300">
+          Free and open source · Runs in your browser
+        </p>
+        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+          Fix and convert MCP configs for every AI tool.
+        </h1>
+        <p className="max-w-xl text-lg text-pretty text-slate-300">
+          Paste a config for {TOOLS}. See the broken line in plain English, edit servers in a form, and export for any
+          tool. Nothing leaves your browser.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={onPaste}
+            className="rounded-lg bg-sky-600 px-5 py-2.5 font-medium text-white shadow-lg shadow-sky-950 hover:bg-sky-500"
+          >
+            Paste your config
+          </button>
+          <button type="button" onClick={onExample} className="rounded-lg bg-slate-800 px-5 py-2.5 hover:bg-slate-700">
+            Load an example
+          </button>
+        </div>
       </div>
+      <DemoClip />
     </section>
+  )
+}
+
+/** The 30-second clip from scripts/record-demo.mjs, in a browser-window frame. */
+function DemoClip() {
+  // Autoplay only when the visitor has not asked for less motion.
+  const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    <figure className="relative mx-auto mt-12 max-w-5xl">
+      <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-2xl shadow-sky-950/40">
+        <div className="flex items-center gap-1.5 border-b border-slate-800 px-4 py-2.5" aria-hidden="true">
+          <span className="size-2.5 rounded-full bg-slate-700" />
+          <span className="size-2.5 rounded-full bg-slate-700" />
+          <span className="size-2.5 rounded-full bg-slate-700" />
+          <span className="ml-3 text-xs text-slate-500">mcp-config-studio.vercel.app</span>
+        </div>
+        <video
+          // React sets muted as a property only; Safari needs the attribute to autoplay.
+          ref={(el) => el?.setAttribute('muted', '')}
+          className="block aspect-video w-full"
+          width={1280}
+          height={720}
+          poster="/demo/poster.webp"
+          autoPlay={!reduceMotion}
+          controls={reduceMotion}
+          muted
+          loop
+          playsInline
+          preload={reduceMotion ? 'none' : 'auto'}
+          aria-label="Demo: fixing a missing comma, adding a server in the form, and exporting the config for VS Code"
+        >
+          <source src="/demo/demo.webm" type="video/webm" />
+          <source src="/demo/demo.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <figcaption className="mt-3 text-center text-sm text-slate-500">
+        30 seconds: fix a broken Cursor config, add a server, export it for VS Code.
+      </figcaption>
+    </figure>
   )
 }
 
