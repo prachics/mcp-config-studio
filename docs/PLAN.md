@@ -7,7 +7,7 @@ Tick the box when the check passes.
 ## Phase 0: Live on day one
 - [x] 1. Scaffold Vite + React + TS + Tailwind; one page that says "MCP Config Studio".
       Check: npm run dev shows the page; npm run build passes.
-- [ ] 2. Push to GitHub, import into Vercel, deploy.
+- [x] 2. Push to GitHub, import into Vercel, deploy.
       Check: the vercel.app URL loads on your phone.
 - [x] 3. Add Vitest, Oxlint and a CI workflow that runs lint, typecheck and tests.
       Check: npm test runs 1 sample test; the GitHub Actions run is green.

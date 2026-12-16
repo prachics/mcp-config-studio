@@ -4,7 +4,7 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
-## [1.0.0] - unreleased
+## [1.0.0] - 2026-12-16
 
 The first release: check, edit and convert MCP configs in the browser.
 
@@ -19,3 +19,5 @@ The first release: check, edit and convert MCP configs in the browser.
 - Secrets hidden on screen by default
 - Work saved in this browser only, with Clear everything
 - Landing page with the live editor under the hero
+
+[1.0.0]: https://github.com/prachics/mcp-config-studio/releases/tag/v1.0.0
