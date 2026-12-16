@@ -1,9 +1,11 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { analyze } from './analyze'
 import { addServer, deleteServer, duplicateServer, renameServer, replaceServer } from './formats/edit'
 import { EXAMPLE_CONFIG } from './examples'
 import type { McpServer, ToolId } from './model'
 import { APP_NAME, TAGLINE } from './site'
+import { clearState, loadState, saveState } from './storage'
+import { ClearButton } from './ui/ClearButton'
 import { FormatPicker } from './ui/FormatPicker'
 import { JsonEditor, type JsonEditorHandle } from './ui/JsonEditor'
 import { ProblemsList } from './ui/ProblemsList'
@@ -11,10 +13,13 @@ import { ServerCards } from './ui/ServerCards'
 import { ServerForm } from './ui/ServerForm'
 
 export default function App() {
-  const [text, setText] = useState('')
-  const [chosen, setChosen] = useState<ToolId | undefined>()
+  const [saved] = useState(loadState)
+  const [text, setText] = useState(saved.text)
+  const [chosen, setChosen] = useState<ToolId | undefined>(saved.chosen)
   const [selected, setSelected] = useState<string | undefined>()
   const editor = useRef<JsonEditorHandle>(null)
+  useEffect(() => saveState({ text, chosen }), [text, chosen])
+
   const analysis = useMemo(() => analyze(text, chosen), [text, chosen])
   const errorCount = analysis.problems.filter((p) => p.severity === 'error').length
   const warningCount = analysis.problems.length - errorCount
@@ -49,6 +54,12 @@ export default function App() {
     setText(result.text)
     setSelected(result.name)
   }
+  const clearEverything = () => {
+    clearState()
+    setText('')
+    setChosen(undefined)
+    setSelected(undefined)
+  }
   const remove = () => {
     if (!selected) return
     setText(deleteServer(text, editFormat, selected))
@@ -79,6 +90,7 @@ export default function App() {
           >
             Load example
           </button>
+          <ClearButton onClear={clearEverything} disabled={isEmpty && !chosen} />
         </div>
       </header>
 
