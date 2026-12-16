@@ -5,8 +5,10 @@
 [![CI](https://github.com/prachics/mcp-config-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/prachics/mcp-config-studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<!-- Replace with a real screenshot or GIF once the editor exists (docs/images/screenshot.png) -->
-![MCP Config Studio screenshot](docs/images/screenshot-placeholder.svg)
+**[Try it live →](https://mcp-config-studio.vercel.app)** <!-- TODO: confirm the URL after the first Vercel deploy -->
+
+<!-- TODO: swap in the 30-second demo GIF (docs/images/demo.gif) once it's recorded -->
+![MCP Config Studio showing a trailing-comma error on line 11 of a Claude Desktop config](docs/images/screenshot.png)
 
 MCP Config Studio is a free web app that checks, edits and converts
 [Model Context Protocol](https://modelcontextprotocol.io) server configs for
@@ -14,7 +16,7 @@ Claude Desktop, Claude Code, Cursor and VS Code. Paste a config, see every
 problem in plain English with its line number, edit servers as cards, and
 export the exact JSON for any other tool.
 
-> **Status:** early development. Follow [the plan](docs/PLAN.md) to see what's done.
+> **Status:** v1 feature-complete. See [the plan](docs/PLAN.md) and the [changelog](CHANGELOG.md).
 
 ## Features (v1)
 
@@ -25,6 +27,10 @@ export the exact JSON for any other tool.
 - **Export to any tool.** One click from Claude Desktop to Cursor or VS Code
   format, with the file path to save it at and warnings for anything that
   doesn't carry over.
+- **Warnings that save you later.** Unpinned `npx` packages, secrets pasted as
+  plain text, relative paths, unknown fields and deprecated transports.
+- **Secrets hidden on screen.** Token and key values show as dots in the editor
+  and export preview until you choose to show them. Handy for screen sharing.
 
 ## Supported tools
 
@@ -39,7 +45,7 @@ export the exact JSON for any other tool.
 
 Everything runs in your browser. There is no backend, no account and no
 analytics on config contents. Your work is saved only in your browser's
-localStorage, and you can clear it at any time. Don't take our word for it:
+localStorage (key `mcp-studio:v1`), and **Clear everything** removes it. Don't take our word for it:
 the whole app is in [`src/`](src).
 
 ## Run it locally
@@ -61,10 +67,34 @@ npm run dev
 | `npm run typecheck` | Type-check with TypeScript |
 | `npm run build` | Build the static site into `dist/` |
 
+## How it works
+
+```
+src/
+  model.ts          the one internal shape every config is read into
+  formats/
+    detect.ts       guesses which tool a file is for
+    validate.ts     errors with line numbers (plus warnings.ts)
+    read.ts         tool file -> model
+    write.ts        model -> one tool's server JSON
+    convert.ts      model -> any tool's whole file, with warnings
+    edit.ts         add, rename, duplicate, delete in place
+    paths.ts        where each tool reads its file on each OS
+  ui/               React components
+tests/fixtures/     a valid and broken sample file per tool and rule
+```
+
+Format logic is plain TypeScript with no React, so it is easy to test and reuse.
+
 ## Stack
 
-Vite, React, TypeScript, Tailwind CSS, Zod, CodeMirror 6 and Vitest.
-Deployed as a static site.
+Vite, React 19, TypeScript, Tailwind CSS 4, CodeMirror 6, jsonc-parser, Zod,
+Vitest and Oxlint. Deployed as a static site on Vercel.
+
+## Deploy your own
+
+It's a static site: `npm run build` writes `dist/`. On Vercel, import the repo
+and keep the detected Vite settings (build `npm run build`, output `dist`).
 
 ## Contributing
 

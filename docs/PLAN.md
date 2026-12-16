@@ -5,47 +5,47 @@ Each step gets its own branch and pull request into main.
 Tick the box when the check passes.
 
 ## Phase 0: Live on day one
-- [ ] 1. Scaffold Vite + React + TS + Tailwind; one page that says "MCP Config Studio".
+- [x] 1. Scaffold Vite + React + TS + Tailwind; one page that says "MCP Config Studio".
       Check: npm run dev shows the page; npm run build passes.
 - [ ] 2. Push to GitHub, import into Vercel, deploy.
       Check: the vercel.app URL loads on your phone.
-- [ ] 3. Add Vitest, Oxlint and a CI workflow that runs lint, typecheck and tests.
+- [x] 3. Add Vitest, Oxlint and a CI workflow that runs lint, typecheck and tests.
       Check: npm test runs 1 sample test; the GitHub Actions run is green.
 
 ## Phase 1: Read and check (must-have 1)
-- [ ] 4. Define the internal model in src/model.ts and Zod schemas for the 4 formats
+- [x] 4. Define the internal model in src/model.ts and Zod schemas for the 4 formats
       in src/formats/. Add one valid fixture file per tool in tests/fixtures/.
       Check: a test parses each fixture with its schema.
-- [ ] 5. detectFormat(json) returns claude-desktop | claude-code | cursor | vscode | unknown.
+- [x] 5. detectFormat(json) returns claude-desktop | claude-code | cursor | vscode | unknown.
       Check: tests pass for all 4 fixtures plus 2 ambiguous cases.
-- [ ] 6. validate(json, format) returns a list of {severity, message, line}.
+- [x] 6. validate(json, format) returns a list of {severity, message, line}.
       Implement the Errors list from SPEC.md, one rule per commit if it gets big.
       Check: one broken fixture per rule; each test asserts the exact message.
-- [ ] 7. UI: CodeMirror JSON pane on the left, problems list on the right, format badge.
+- [x] 7. UI: CodeMirror JSON pane on the left, problems list on the right, format badge.
       Clicking a problem jumps to its line.
       Check: paste each broken fixture by hand on the deployed URL and see its message.
-- [ ] 8. Add the Warnings list from SPEC.md.
+- [x] 8. Add the Warnings list from SPEC.md.
       Check: warning tests pass; warnings show in amber, errors in red.
 
 ## Phase 2: Visual editor (must-have 2)
-- [ ] 9. Server cards: one card per server with name, transport and a status dot.
+- [x] 9. Server cards: one card per server with name, transport and a status dot.
       Check: the 2-server example shows 2 cards.
-- [ ] 10. Edit form: command, args rows, env key/value rows, url, headers.
+- [x] 10. Edit form: command, args rows, env key/value rows, url, headers.
       Two-way sync with the JSON pane.
       Check: test that editing a field updates the JSON and vice versa.
-- [ ] 11. Add, duplicate, delete, rename servers; mask secret-looking values.
+- [x] 11. Add, duplicate, delete, rename servers; mask secret-looking values.
       Check: tests for each action; a TOKEN value shows as dots until toggled.
-- [ ] 12. Save to localStorage; "Clear everything" button.
+- [x] 12. Save to localStorage; "Clear everything" button.
       Check: reload keeps your work; clear empties it.
 
 ## Phase 3: Export (must-have 3)
-- [ ] 13. toFormat(model, target) for all 4 tools, with conversion warnings.
+- [x] 13. toFormat(model, target) for all 4 tools, with conversion warnings.
       Check: round-trip tests: each fixture -> every other format -> validate passes.
-- [ ] 14. Export panel: target picker, output JSON, file path per OS, Copy and Download.
+- [x] 14. Export panel: target picker, output JSON, file path per OS, Copy and Download.
       Check: copied VS Code output pasted into a real .vscode/mcp.json starts the server.
 
 ## Phase 4: Ship
-- [ ] 15. Landing section at the top of /: promise, screenshot, clip, privacy note.
+- [x] 15. Landing section at the top of /: promise, screenshot, clip, privacy note.
       Check: Lighthouse score 90+ on the deployed URL.
 - [ ] 16. README with clip, live link, features, how to run, stack. Tag v1.0.0.
       Check: a friend who has never seen it fixes a broken config in under 60 seconds.
