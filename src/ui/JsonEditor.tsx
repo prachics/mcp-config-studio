@@ -1,0 +1,80 @@
+import { json } from '@codemirror/lang-json'
+import { EditorSelection } from '@codemirror/state'
+import { oneDark } from '@codemirror/theme-one-dark'
+import { EditorView, basicSetup } from 'codemirror'
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
+
+export interface JsonEditorHandle {
+  /** Move the cursor to a 1-based line, select it and scroll it into view. */
+  goToLine: (line: number) => void
+}
+
+interface Props {
+  value: string
+  onChange: (value: string) => void
+  ref?: Ref<JsonEditorHandle>
+}
+
+const theme = EditorView.theme({
+  '&': { height: '100%', fontSize: '13px' },
+  '&.cm-editor': { backgroundColor: '#0b1120' },
+  '.cm-gutters': { backgroundColor: '#0b1120' },
+  '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
+})
+
+export function JsonEditor({ value, onChange, ref }: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  const view = useRef<EditorView | null>(null)
+  const initialValue = useRef(value)
+  const onChangeRef = useRef(onChange)
+  useLayoutEffect(() => {
+    onChangeRef.current = onChange
+  })
+
+  useEffect(() => {
+    if (!host.current) return
+    const editor = new EditorView({
+      doc: initialValue.current,
+      parent: host.current,
+      extensions: [
+        basicSetup,
+        json(),
+        oneDark,
+        theme,
+        EditorView.contentAttributes.of({ 'aria-label': 'Config JSON' }),
+        EditorView.updateListener.of((update) => {
+          if (update.docChanged) onChangeRef.current(update.state.doc.toString())
+        }),
+      ],
+    })
+    view.current = editor
+    return () => {
+      editor.destroy()
+      view.current = null
+    }
+    // The editor is created once; later value changes are synced below.
+  }, [])
+
+  // Sync outside changes (such as "Load example") into the editor.
+  useEffect(() => {
+    const editor = view.current
+    if (editor && editor.state.doc.toString() !== value) {
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } })
+    }
+  }, [value])
+
+  useImperativeHandle(ref, () => ({
+    goToLine(line: number) {
+      const editor = view.current
+      if (!editor) return
+      const target = editor.state.doc.line(Math.min(Math.max(line, 1), editor.state.doc.lines))
+      editor.dispatch({
+        selection: EditorSelection.range(target.from, target.to),
+        effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
+      })
+      editor.focus()
+    },
+  }))
+
+  return <div ref={host} className="h-full overflow-hidden rounded-lg border border-slate-800" />
+}
