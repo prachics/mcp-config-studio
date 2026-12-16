@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { EditorView } from '@codemirror/view'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 
@@ -48,5 +49,39 @@ describe('App server cards', () => {
     expect(screen.getByText('filesystem')).toBeTruthy()
     expect(screen.getByText('github')).toBeTruthy()
     expect(screen.getAllByRole('img', { name: 'No problems' })).toHaveLength(2)
+  })
+})
+
+describe('App edit form', () => {
+  const editorText = () => document.querySelector('.cm-content')?.textContent ?? ''
+
+  it('updates the JSON when a field changes', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    fireEvent.click(screen.getByRole('button', { name: /github/ }))
+    fireEvent.change(screen.getByLabelText('Command'), { target: { value: 'bunx' } })
+    expect(editorText()).toContain('"command": "bunx"')
+    expect(editorText()).toContain('"command": "npx"') // the other server is untouched
+  })
+
+  it('updates the form when the JSON changes', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    fireEvent.click(screen.getByRole('button', { name: /github/ }))
+    expect(screen.getByLabelText('Env value 1')).toHaveProperty('value', 'ghp_example_not_real')
+
+    const view = EditorView.findFromDOM(document.querySelector('.cm-editor') as HTMLElement)!
+    const doc = view.state.doc.toString()
+    const from = doc.indexOf('ghp_example_not_real')
+    act(() => view.dispatch({ changes: { from, to: from + 'ghp_example_not_real'.length, insert: 'changed' } }))
+    expect(screen.getByLabelText('Env value 1')).toHaveProperty('value', 'changed')
+  })
+
+  it('adds an env row', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    fireEvent.click(screen.getByRole('button', { name: /github/ }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Add env entry' }))
+    expect(editorText()).toContain('"NEW_VAR": ""')
   })
 })

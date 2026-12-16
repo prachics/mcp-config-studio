@@ -1,12 +1,14 @@
 import { useMemo, useRef, useState } from 'react'
 import { analyze } from './analyze'
+import { replaceServer } from './formats/edit'
 import { EXAMPLE_CONFIG } from './examples'
-import type { ToolId } from './model'
+import type { McpServer, ToolId } from './model'
 import { APP_NAME, TAGLINE } from './site'
 import { FormatPicker } from './ui/FormatPicker'
 import { JsonEditor, type JsonEditorHandle } from './ui/JsonEditor'
 import { ProblemsList } from './ui/ProblemsList'
 import { ServerCards } from './ui/ServerCards'
+import { ServerForm } from './ui/ServerForm'
 
 export default function App() {
   const [text, setText] = useState('')
@@ -17,6 +19,13 @@ export default function App() {
   const errorCount = analysis.problems.filter((p) => p.severity === 'error').length
   const warningCount = analysis.problems.length - errorCount
   const isEmpty = !text.trim()
+  const hasSyntaxError = analysis.problems.some((p) => p.message.startsWith('Not valid JSON'))
+  const selectedServer = analysis.config?.servers.find((s) => s.name === selected)
+
+  const updateServer = (server: McpServer) => {
+    if (analysis.format === 'unknown' || !selected) return
+    setText(replaceServer(text, analysis.format, selected, server))
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
@@ -65,6 +74,12 @@ export default function App() {
                 selected={selected}
                 onSelect={setSelected}
               />
+              {selectedServer &&
+                (hasSyntaxError ? (
+                  <p className="text-sm text-slate-400">Fix the JSON error above to edit this server.</p>
+                ) : (
+                  <ServerForm server={selectedServer} onChange={updateServer} />
+                ))}
             </div>
           )}
         </section>
