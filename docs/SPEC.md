@@ -35,7 +35,8 @@ when a server won't start or when setting up a new tool.
 | Claude Desktop | `claude_desktop_config.json` in `~/Library/Application Support/Claude/` (macOS), `%APPDATA%\Claude\` (Windows), `~/.config/Claude/` (Linux) | `mcpServers` | Not in this file (added as Connectors in the app) | None |
 | Claude Code | `.mcp.json` at project root (shared); user and local scope live in `~/.claude.json` | `mcpServers` | `type: "http"` (or `sse`, deprecated; `ws`); no `type` means stdio | `${VAR}`, `${VAR:-default}` |
 | Cursor | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global) | `mcpServers` | `url` + `headers` (no `type` needed); optional `auth` with `CLIENT_ID`, `CLIENT_SECRET`, `scopes` | `${env:NAME}`, `${userHome}`, `${workspaceFolder}`, `${workspaceFolderBasename}`, `${pathSeparator}`, `${/}` |
-| VS Code | `.vscode/mcp.json` (workspace) or user-profile `mcp.json` | `servers` (plus optional `inputs`) | `type: "http"` or `"sse"` + `url` | `${input:id}` prompts, `${env:NAME}` |
+| VS Code (older, Local harness, removed Feb 2027) | `.vscode/mcp.json` (workspace) or user-profile `mcp.json` | `servers` (plus optional `inputs`) | `type: "http"` or `"sse"` + `url` | `${input:id}` prompts, `${env:NAME}` |
+| VS Code (new, Copilot harness; export only) | `~/.copilot/mcp-config.json`, or workspace-root `.mcp.json` (experimental setting) | `mcpServers`, every server has a `type` | `type: "http"` or `"sse"` + `url` | `${NAME}`, `${NAME:-default}`; no `inputs`, `envFile`, `dev`, `sandboxEnabled` |
 
 Cursor re-checked on 16 Dec 2026: cursor.com/docs/mcp now redirects to
 docs.grok.com/build/agents-window/mcp, which still documents `.cursor/mcp.json`.

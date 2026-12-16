@@ -121,7 +121,7 @@ const FEATURES = [
     eyebrow: 'Export',
     title: 'Convert to any tool',
     body: 'One click turns a config into the shape another tool wants, with the path to save it and notes on what changed.',
-    points: ['"mcpServers" becomes "servers" for VS Code', '${VAR} becomes ${env:VAR} where it has to'],
+    points: ['"mcpServers" becomes "servers" for older VS Code files', '${VAR} becomes ${env:VAR} where it has to'],
     image: '/demo/shot-export.webp',
     alt: 'The export panel with VS Code picked, the converted JSON, and the .vscode/mcp.json save path',
   },

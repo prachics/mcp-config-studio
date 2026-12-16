@@ -165,6 +165,20 @@ describe('App export', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
   }
 
+  it('exports for VS Code in the new format by default, and the older one on request (audit bug 4)', () => {
+    loadExample()
+    fireEvent.click(screen.getByRole('tab', { name: 'VS Code' }))
+    const output = JSON.parse(screen.getByLabelText('VS Code config').textContent ?? '')
+    expect(Object.keys(output)).toEqual(['mcpServers'])
+    expect(output.mcpServers.github.type).toBe('stdio')
+    expect(screen.getByText('~/.copilot/mcp-config.json')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Download mcp-config.json' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('radio', { name: /Older/ }))
+    expect(Object.keys(JSON.parse(screen.getByLabelText('VS Code config').textContent ?? ''))).toEqual(['servers'])
+    expect(screen.getByText(/remove in February 2027/)).toBeTruthy()
+  })
+
   it('exports for VS Code with servers, the path and Copy', async () => {
     const writes: string[] = []
     Object.defineProperty(navigator, 'clipboard', {
@@ -173,6 +187,7 @@ describe('App export', () => {
     })
     loadExample()
     fireEvent.click(screen.getByRole('tab', { name: 'VS Code' }))
+    fireEvent.click(screen.getByRole('radio', { name: /Older/ }))
     const output = screen.getByLabelText('VS Code config').textContent ?? ''
     expect(JSON.parse(output).servers.github.type).toBe('stdio')
     expect(screen.getByText('<workspace>/.vscode/mcp.json')).toBeTruthy()

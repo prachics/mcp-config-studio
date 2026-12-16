@@ -1,4 +1,4 @@
-import type { ToolId } from '../model'
+import type { ExportId } from './convert'
 
 export interface SaveLocation {
   /** Who the location is for, such as "macOS" or "This project". */
@@ -15,7 +15,7 @@ export interface ExportTarget {
 }
 
 /** Where each tool reads its MCP config, from each tool's official docs. */
-export const EXPORT_TARGETS: Record<ToolId, ExportTarget> = {
+export const EXPORT_TARGETS: Record<ExportId, ExportTarget> = {
   'claude-desktop': {
     fileName: 'claude_desktop_config.json',
     locations: [
@@ -39,9 +39,21 @@ export const EXPORT_TARGETS: Record<ToolId, ExportTarget> = {
       { label: 'All projects (Windows)', path: '%USERPROFILE%\\.cursor\\mcp.json' },
     ],
   },
+  // VS Code's older, editor-managed format. Its docs say the Local harness
+  // that reads it is deprecated and will be removed in February 2027.
   vscode: {
     fileName: 'mcp.json',
     locations: [{ label: 'This workspace', path: '<workspace>/.vscode/mcp.json' }],
-    note: 'For all workspaces, run "MCP: Open User Configuration" from the Command Palette and paste it there.',
+    note: 'This older format is read by VS Code\'s Local harness, which VS Code will remove in February 2027. For all workspaces, run "MCP: Open User Configuration" from the Command Palette and paste it there.',
+  },
+  // VS Code's newer Copilot format, from code.visualstudio.com/docs/copilot/reference/mcp-configuration.
+  'vscode-copilot': {
+    fileName: 'mcp-config.json',
+    locations: [
+      { label: 'All workspaces (macOS, Linux)', path: '~/.copilot/mcp-config.json' },
+      { label: 'All workspaces (Windows)', path: '%USERPROFILE%\\.copilot\\mcp-config.json' },
+      { label: 'This workspace (experimental)', path: '<workspace>/.mcp.json' },
+    ],
+    note: 'This is the format VS Code recommends for new setups. The workspace .mcp.json needs the chat.mcp.workspaceRootConfig.enabled setting turned on, and you rename the download to .mcp.json.',
   },
 }

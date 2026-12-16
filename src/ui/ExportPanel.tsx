@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { toFormat } from '../formats/convert'
+import { EXPORT_LABELS, toFormat, type ExportId } from '../formats/convert'
 import { EXPORT_TARGETS } from '../formats/paths'
 import { TOOL_IDS, TOOL_LABELS, type McpConfig, type ToolId } from '../model'
 import { maskSecrets } from '../secrets'
@@ -24,9 +24,11 @@ function download(text: string, fileName: string) {
 /** Pick a tool and get its exact file, where to save it, and what changed. */
 export function ExportPanel({ config, source, errorCount, hideSecrets }: Props) {
   const [target, setTarget] = useState<ToolId>(source)
+  const [vscodeFormat, setVscodeFormat] = useState<'copilot' | 'editor'>('copilot')
   const [copied, setCopied] = useState(false)
-  const result = useMemo(() => toFormat(config, target), [config, target])
-  const info = EXPORT_TARGETS[target]
+  const exportId: ExportId = target === 'vscode' && vscodeFormat === 'copilot' ? 'vscode-copilot' : target
+  const result = useMemo(() => toFormat(config, exportId), [config, exportId])
+  const info = EXPORT_TARGETS[exportId]
   const blocked = errorCount > 0
 
   const copy = async () => {
@@ -58,6 +60,30 @@ export function ExportPanel({ config, source, errorCount, hideSecrets }: Props) 
         ))}
       </div>
 
+      {target === 'vscode' && (
+        <div role="radiogroup" aria-label="VS Code format" className="flex flex-wrap gap-1 text-xs">
+          {(
+            [
+              ['copilot', 'New format (mcpServers)'],
+              ['editor', 'Older .vscode/mcp.json (servers)'],
+            ] as const
+          ).map(([value, text]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={vscodeFormat === value}
+              onClick={() => setVscodeFormat(value)}
+              className={`rounded-md border px-2 py-1 ${
+                vscodeFormat === value ? 'border-sky-600 text-sky-200' : 'border-slate-800 text-slate-400 hover:bg-slate-900'
+              }`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
+
       {blocked ? (
         <p className="text-sm text-red-300">
           Fix the {errorCount === 1 ? 'error' : `${errorCount} errors`} above before exporting.
@@ -75,7 +101,7 @@ export function ExportPanel({ config, source, errorCount, hideSecrets }: Props) 
           )}
 
           <pre
-            aria-label={`${TOOL_LABELS[target]} config`}
+            aria-label={`${EXPORT_LABELS[exportId]} config`}
             className="max-h-72 overflow-auto rounded-lg border border-slate-800 bg-[#0b1120] p-3 font-mono text-xs text-slate-200"
           >
             {hideSecrets ? maskSecrets(result.text) : result.text}
