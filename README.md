@@ -39,7 +39,7 @@ export the exact JSON for any other tool.
 | Claude Desktop | `claude_desktop_config.json` | `mcpServers` |
 | Claude Code | `.mcp.json` | `mcpServers` |
 | Cursor | `.cursor/mcp.json` | `mcpServers` |
-| VS Code | `.vscode/mcp.json` | `servers` |
+| VS Code | `~/.copilot/mcp-config.json` or `.mcp.json` (new); `.vscode/mcp.json` (older, until Feb 2027) | `mcpServers` (new); `servers` (older) |
 
 ## Privacy
 

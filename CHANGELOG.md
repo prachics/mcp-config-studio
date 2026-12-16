@@ -4,6 +4,22 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+
+- Args written as one string ("-y pkg") show in the form, and + Add arg no longer wipes them
+- Two servers with the same name are reported instead of one silently disappearing
+- The page no longer grows wider than a phone screen once a config loads
+
+### Changed
+
+- VS Code export now writes VS Code's new Copilot format (`mcpServers`, saved at `~/.copilot/mcp-config.json`) by default; the older `.vscode/mcp.json` format is one click away until VS Code removes it in February 2027
+
+### Added
+
+- An Undo button for the editor, which also undoes changes made in the form
+
 ## [1.0.0] - 2026-12-16
 
 The first release: check, edit and convert MCP configs in the browser.
