@@ -85,3 +85,51 @@ describe('App edit form', () => {
     expect(editorText()).toContain('"NEW_VAR": ""')
   })
 })
+
+describe('App server actions', () => {
+  const editorText = () => document.querySelector('.cm-content')?.textContent ?? ''
+  const loadExample = () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+  }
+
+  it('adds a server on an empty page and opens its form', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add server' }))
+    expect(editorText()).toContain('"new-server"')
+    expect(screen.getByRole('form', { name: 'Edit new-server' })).toBeTruthy()
+  })
+
+  it('renames, duplicates and deletes', () => {
+    loadExample()
+    fireEvent.click(screen.getByRole('button', { name: /filesystem/ }))
+    const name = screen.getByLabelText('Name')
+    fireEvent.change(name, { target: { value: 'files' } })
+    fireEvent.blur(name)
+    expect(editorText()).toContain('"files"')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }))
+    expect(editorText()).toContain('"files-copy"')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(editorText()).not.toContain('"files-copy"')
+  })
+
+  it('refuses a rename to a name that exists', () => {
+    loadExample()
+    fireEvent.click(screen.getByRole('button', { name: /filesystem/ }))
+    const name = screen.getByLabelText('Name')
+    fireEvent.change(name, { target: { value: 'github' } })
+    fireEvent.keyDown(name, { key: 'Enter' })
+    expect(screen.getByText('A server called "github" already exists.')).toBeTruthy()
+  })
+
+  it('masks a TOKEN value until Show is pressed', () => {
+    loadExample()
+    fireEvent.click(screen.getByRole('button', { name: /github/ }))
+    const value = screen.getByLabelText('Env value 1')
+    expect(value).toHaveProperty('type', 'password')
+    fireEvent.click(screen.getByRole('button', { name: 'Show Env value 1' }))
+    expect(value).toHaveProperty('type', 'text')
+  })
+})
