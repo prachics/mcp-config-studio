@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "local": {
+      "command": "/usr/local/bin/server",
+      "envFile": ".env"
+    }
+  }
+}
