@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { McpServer, Transport } from '../model'
 import { KeyValueRows } from './KeyValueRows'
 import { ListRows } from './ListRows'
@@ -5,16 +6,28 @@ import { ListRows } from './ListRows'
 interface Props {
   server: McpServer
   onChange: (server: McpServer) => void
+  /** Returns false when the name is empty or already used. */
+  onRename: (name: string) => boolean
+  onDuplicate: () => void
+  onDelete: () => void
 }
 
 /** Form for one server. Every change goes straight back into the JSON. */
-export function ServerForm({ server, onChange }: Props) {
+export function ServerForm({ server, onChange, onRename, onDuplicate, onDelete }: Props) {
   const set = <K extends keyof McpServer>(key: K, value: McpServer[K]) => onChange({ ...server, [key]: value })
   const isLocal = server.transport === 'stdio'
 
   return (
     <form className="flex flex-col gap-4 rounded-lg border border-slate-800 p-4" onSubmit={(e) => e.preventDefault()} aria-label={`Edit ${server.name}`}>
-      <h3 className="font-medium">{server.name}</h3>
+      <div className="flex items-start gap-2">
+        <NameField key={server.name} name={server.name} onRename={onRename} />
+        <button type="button" className="rounded-md px-2 py-1.5 text-xs text-slate-300 hover:bg-slate-800" onClick={onDuplicate}>
+          Duplicate
+        </button>
+        <button type="button" className="rounded-md px-2 py-1.5 text-xs text-red-300 hover:bg-red-950" onClick={onDelete}>
+          Delete
+        </button>
+      </div>
 
       <label className="flex flex-col gap-1 text-xs font-medium text-slate-400">
         Transport
@@ -63,5 +76,36 @@ export function ServerForm({ server, onChange }: Props) {
         </>
       )}
     </form>
+  )
+}
+
+/** The server's name. Renames apply on Enter or when the box loses focus. */
+function NameField({ name, onRename }: { name: string; onRename: (name: string) => boolean }) {
+  const [draft, setDraft] = useState(name)
+  const [error, setError] = useState('')
+  const commit = () => {
+    if (draft === name) return
+    if (onRename(draft)) setError('')
+    else setError(draft.trim() ? `A server called "${draft.trim()}" already exists.` : 'The name can\'t be empty.')
+  }
+  return (
+    <label className="flex flex-1 flex-col gap-1 text-xs font-medium text-slate-400">
+      Name
+      <input
+        className="field font-mono"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit()
+          if (e.key === 'Escape') {
+            setDraft(name)
+            setError('')
+          }
+        }}
+        aria-invalid={Boolean(error)}
+      />
+      {error && <span className="text-red-300">{error}</span>}
+    </label>
   )
 }

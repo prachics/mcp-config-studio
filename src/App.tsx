@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { analyze } from './analyze'
-import { replaceServer } from './formats/edit'
+import { addServer, deleteServer, duplicateServer, renameServer, replaceServer } from './formats/edit'
 import { EXAMPLE_CONFIG } from './examples'
 import type { McpServer, ToolId } from './model'
 import { APP_NAME, TAGLINE } from './site'
@@ -22,9 +22,37 @@ export default function App() {
   const hasSyntaxError = analysis.problems.some((p) => p.message.startsWith('Not valid JSON'))
   const selectedServer = analysis.config?.servers.find((s) => s.name === selected)
 
+  // Where new servers go when the tool is unknown, such as an empty page.
+  const editFormat: ToolId = analysis.format === 'unknown' ? (chosen ?? 'claude-desktop') : analysis.format
+  const canEdit = !hasSyntaxError && (isEmpty || analysis.format !== 'unknown')
+
   const updateServer = (server: McpServer) => {
-    if (analysis.format === 'unknown' || !selected) return
-    setText(replaceServer(text, analysis.format, selected, server))
+    if (!selected) return
+    setText(replaceServer(text, editFormat, selected, server))
+  }
+  const add = () => {
+    const result = addServer(text, editFormat, 'stdio')
+    setText(result.text)
+    setSelected(result.name)
+  }
+  const rename = (name: string) => {
+    if (!selected) return false
+    const next = renameServer(text, editFormat, selected, name)
+    if (next === null) return false
+    setText(next)
+    setSelected(name.trim())
+    return true
+  }
+  const duplicate = () => {
+    if (!selectedServer) return
+    const result = duplicateServer(text, editFormat, selectedServer)
+    setText(result.text)
+    setSelected(result.name)
+  }
+  const remove = () => {
+    if (!selected) return
+    setText(deleteServer(text, editFormat, selected))
+    setSelected(undefined)
   }
 
   return (
@@ -36,6 +64,14 @@ export default function App() {
         </div>
         <div className="flex items-center gap-3">
           <FormatPicker detected={analysis.detected} chosen={chosen} onChoose={setChosen} />
+          <button
+            type="button"
+            onClick={add}
+            disabled={!canEdit}
+            className="rounded-md bg-sky-600 px-3 py-1.5 text-sm font-medium hover:bg-sky-500 disabled:opacity-40"
+          >
+            Add server
+          </button>
           <button
             type="button"
             onClick={() => setText(EXAMPLE_CONFIG)}
@@ -78,7 +114,13 @@ export default function App() {
                 (hasSyntaxError ? (
                   <p className="text-sm text-slate-400">Fix the JSON error above to edit this server.</p>
                 ) : (
-                  <ServerForm server={selectedServer} onChange={updateServer} />
+                  <ServerForm
+                    server={selectedServer}
+                    onChange={updateServer}
+                    onRename={rename}
+                    onDuplicate={duplicate}
+                    onDelete={remove}
+                  />
                 ))}
             </div>
           )}
