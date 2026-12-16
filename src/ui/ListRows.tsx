@@ -15,7 +15,7 @@ export function ListRows({ label, values, onChange, placeholder }: Props) {
         <div key={i} className="flex gap-2">
           <input
             aria-label={`${label} ${i + 1}`}
-            className="field flex-1 font-mono"
+            className="field min-w-0 flex-1 font-mono"
             placeholder={placeholder}
             value={value}
             onChange={(e) => update(i, e.target.value)}

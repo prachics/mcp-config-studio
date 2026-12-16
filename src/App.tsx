@@ -115,7 +115,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="grid flex-1 gap-4 p-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <main className="grid flex-1 grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="h-[70vh] min-h-80" aria-label="Editor">
           <JsonEditor ref={editor} value={text} onChange={setText} hideSecrets={!showSecrets} />
         </section>

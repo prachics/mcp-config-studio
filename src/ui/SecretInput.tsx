@@ -11,13 +11,13 @@ interface Props {
 export function SecretInput({ value, onChange, label, placeholder }: Props) {
   const [visible, setVisible] = useState(false)
   return (
-    <div className="flex flex-1 gap-1">
+    <div className="flex min-w-0 flex-1 gap-1">
       <input
         aria-label={label}
         type={visible ? 'text' : 'password'}
         autoComplete="off"
         spellCheck={false}
-        className="field flex-1 font-mono"
+        className="field min-w-0 flex-1 font-mono"
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}

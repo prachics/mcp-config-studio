@@ -38,7 +38,7 @@ export function ServerCards({ servers, problems, selected, onSelect }: Props) {
     return <p className="text-sm text-slate-400">No servers yet.</p>
   }
   return (
-    <ul className="grid gap-2 sm:grid-cols-2" aria-label="Servers">
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-[repeat(2,minmax(0,1fr))]" aria-label="Servers">
       {servers.map((server) => {
         const status = statusOf(server.name, problems)
         const detail = server.transport === 'stdio' ? [server.command, ...server.args].filter(Boolean).join(' ') : server.url
