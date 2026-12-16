@@ -40,7 +40,7 @@ describe('validate: one broken fixture per rule', () => {
 
 describe('validate: other cases', () => {
   it('allows comments in VS Code files', () => {
-    const text = '{\n  // servers\n  "servers": {}\n}'
+    const text = '{\n  // servers\n  "servers": {"a": {"type": "stdio", "command": "x"}}\n}'
     expect(validate(text, 'vscode')).toEqual([])
   })
 
