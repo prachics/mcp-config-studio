@@ -46,3 +46,12 @@ describe('replaceServer', () => {
     expect(out).toContain('"command": "new"')
   })
 })
+
+describe('writeServer type from the file (audit bug 1)', () => {
+  it('keeps a "type" the file spelled out, but drops it if the transport changed', async () => {
+    const { emptyServer } = await import('../src/model')
+    const server = { ...emptyServer('db', 'stdio'), command: 'npx', extras: { type: 'stdio' } }
+    expect(writeServer(server, 'claude-desktop')).toEqual({ type: 'stdio', command: 'npx' })
+    expect(writeServer({ ...server, transport: 'http', url: 'https://x' }, 'cursor')).toEqual({ url: 'https://x' })
+  })
+})

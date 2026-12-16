@@ -26,7 +26,7 @@ describe('readConfig', () => {
 
   it('reads a remote server and keeps unknown fields in extras', () => {
     const config = readConfig(JSON.parse(readFixture('cursor', 'valid.json')), 'cursor')
-    expect(config.servers[0].extras).toEqual({ envFile: '.env' })
+    expect(config.servers[0].extras).toEqual({ type: 'stdio', envFile: '.env' })
     expect(config.servers[1]).toMatchObject({ name: 'sentry', transport: 'http', url: 'https://mcp.sentry.dev/mcp' })
   })
 
@@ -44,5 +44,12 @@ describe('readConfig', () => {
 
   it('skips entries that are not objects', () => {
     expect(readConfig({ mcpServers: { a: 'npx' } }, 'cursor').servers).toEqual([])
+  })
+})
+
+describe('readConfig string args (audit bug 1)', () => {
+  it('splits args written as one string into a list', () => {
+    const config = readConfig({ mcpServers: { db: { command: 'npx', args: '-y  @bytebase/dbhub' } } }, 'claude-desktop')
+    expect(config.servers[0].args).toEqual(['-y', '@bytebase/dbhub'])
   })
 })

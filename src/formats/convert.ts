@@ -79,6 +79,8 @@ function convertServer(server: McpServer, target: ToolId, warnings: string[]): M
 
   const extras: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(server.extras)) {
+    // The target's own rules decide "type", not the source file's.
+    if (key === 'type') continue
     if (ALL_TOOL_ONLY_FIELDS.has(key) && !TOOL_ONLY_FIELDS[target].includes(key)) {
       warnings.push(`${label}: "${key}" isn't supported by ${TOOL_LABELS[target]}, so it was dropped.`)
     } else {
