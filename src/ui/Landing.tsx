@@ -2,13 +2,33 @@ import { APP_NAME, REPO_URL } from '../site'
 
 const TOOLS = 'Claude Desktop, Claude Code, Cursor and VS Code'
 
+const SECTIONS = [
+  ['#features', 'Features'],
+  ['#privacy', 'Privacy'],
+] as const
+
 export function Nav() {
   return (
-    <nav className="flex items-center justify-between px-6 py-4" aria-label="Main">
-      <a href="/" className="font-semibold tracking-tight">
+    <nav
+      className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-800/70 bg-slate-950/85 px-4 py-3 backdrop-blur sm:px-6"
+      aria-label="Main"
+    >
+      <a
+        href="#editor"
+        className="sr-only rounded-md bg-sky-700 px-3 py-1.5 text-sm focus:not-sr-only focus:absolute focus:top-3 focus:left-4"
+      >
+        Skip to the editor
+      </a>
+      <a href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+        <img src="/favicon.svg" alt="" width={24} height={24} className="size-6" />
         {APP_NAME}
       </a>
       <div className="flex items-center gap-4 text-sm">
+        {SECTIONS.map(([href, label]) => (
+          <a key={href} href={href} className="hidden text-slate-300 hover:text-white sm:inline">
+            {label}
+          </a>
+        ))}
         <a href={REPO_URL} className="text-slate-300 hover:text-white">
           GitHub
         </a>
@@ -34,7 +54,7 @@ export function Hero({ onPaste, onExample }: HeroProps) {
       />
       <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
         <p className="rounded-full border border-slate-800 bg-slate-900/60 px-3 py-1 text-xs text-slate-300">
-          Free and open source · Runs in your browser
+          New: exports VS Code&apos;s Copilot format
         </p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
           Fix and convert MCP configs for every AI tool.
@@ -55,6 +75,7 @@ export function Hero({ onPaste, onExample }: HeroProps) {
             Load an example
           </button>
         </div>
+        <p className="text-sm text-slate-400">Free · No sign-up · Runs in your browser · MIT licensed</p>
       </div>
       <DemoClip />
     </section>
@@ -82,7 +103,8 @@ function DemoClip() {
           height={720}
           poster="/demo/poster.webp"
           autoPlay={!reduceMotion}
-          controls={reduceMotion}
+          // Always show controls, so the loop can be paused (WCAG 2.2.2).
+          controls
           muted
           loop
           playsInline
