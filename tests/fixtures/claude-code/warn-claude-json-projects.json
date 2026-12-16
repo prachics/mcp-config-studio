@@ -1,0 +1,11 @@
+{
+  "numStartups": 12,
+  "mcpServers": {},
+  "projects": {
+    "/Users/me/app": {
+      "mcpServers": {
+        "sentry": { "type": "http", "url": "https://mcp.sentry.dev/mcp" }
+      }
+    }
+  }
+}

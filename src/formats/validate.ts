@@ -62,6 +62,27 @@ export function validate(text: string, format: ToolId): Problem[] {
     return problems
   }
 
+  if (!serversNode.children?.length) {
+    problems.push({ severity: 'warning', line: lineOf(serversNode), message: `"${key}" is empty, so there are no servers to check yet. Add one with the Add server button.` })
+  }
+
+  // ~/.claude.json keeps most servers per project folder, not at the top.
+  if (format === 'claude-code') {
+    const projects = findNodeAtLocation(root, ['projects'])
+    const value: unknown = projects ? getNodeValue(projects) : undefined
+    const nested = isPlainObject(value)
+      ? Object.values(value).filter((p) => isPlainObject(p) && isPlainObject(p.mcpServers) && Object.keys(p.mcpServers).length)
+          .length
+      : 0
+    if (projects && nested) {
+      problems.push({
+        severity: 'warning',
+        line: lineOf(projects),
+        message: `This looks like ~/.claude.json: ${nested} project folder${nested === 1 ? ' has' : 's have'} servers under "projects", which this app doesn't check. Copy a project's "mcpServers" into its own file to check it.`,
+      })
+    }
+  }
+
   const inputIds = new Set<string>()
   if (format === 'vscode') {
     const inputsNode = findNodeAtLocation(root, ['inputs'])
