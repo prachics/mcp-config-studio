@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { McpServer, Transport } from '../model'
 import { KeyValueRows } from './KeyValueRows'
 import { ListRows } from './ListRows'
+import { StartCommand } from './StartCommand'
 
 interface Props {
   server: McpServer
@@ -10,10 +11,12 @@ interface Props {
   onRename: (name: string) => boolean
   onDuplicate: () => void
   onDelete: () => void
+  /** Show secret values as dots in the commands. */
+  hideSecrets: boolean
 }
 
 /** Form for one server. Every change goes straight back into the JSON. */
-export function ServerForm({ server, onChange, onRename, onDuplicate, onDelete }: Props) {
+export function ServerForm({ server, onChange, onRename, onDuplicate, onDelete, hideSecrets }: Props) {
   const set = <K extends keyof McpServer>(key: K, value: McpServer[K]) => onChange({ ...server, [key]: value })
   const isLocal = server.transport === 'stdio'
 
@@ -75,6 +78,8 @@ export function ServerForm({ server, onChange, onRename, onDuplicate, onDelete }
           />
         </>
       )}
+
+      <StartCommand server={server} hideSecrets={hideSecrets} />
     </form>
   )
 }
