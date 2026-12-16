@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "C:\\Program Files\\nodejs\\npx.cmd",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "C:\\Users\\Jane Doe\\My Documents", "D:\\work\\client (2024)"]
+    },
+    "sqlite": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "mcp-server-sqlite@0.3.0", "--db-path", "C:\\Users\\Jane Doe\\AppData\\Roaming\\app\\data.db"],
+      "env": { "APPDATA": "C:\\Users\\Jane Doe\\AppData\\Roaming" }
+    }
+  }
+}

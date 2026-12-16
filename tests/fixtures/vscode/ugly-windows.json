@@ -1,0 +1,17 @@
+{
+  // Comments are fine in VS Code's file.
+  "inputs": [{ "type": "promptString", "id": "api-key", "description": "API key", "password": true }],
+  "servers": {
+    "filesystem": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\nodejs\\npx.cmd",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "${workspaceFolder}\\docs", "C:\\Users\\Jane Doe\\My \"Quoted\" Folder"],
+      "env": { "API_KEY": "${input:api-key}" }
+    },
+    "remote": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${input:api-key}" }
+    }
+  }
+}

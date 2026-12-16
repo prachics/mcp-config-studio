@@ -19,6 +19,8 @@ export function writeServer(server: McpServer, format: ToolId): Record<string, u
     if (Object.keys(server.headers).length) out.headers = { ...server.headers }
   }
   for (const [key, value] of Object.entries(server.extras)) {
+    // Keep the file's own spelling, such as "streamable-http" for http.
+    if (key === 'type' && 'type' in out && typeMatches(value, server)) out.type = value
     if (key in out) continue
     // Keep a "type" from the file only if it still matches the transport.
     if (key === 'type' && !typeMatches(value, server)) continue

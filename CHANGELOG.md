@@ -13,6 +13,10 @@ All notable changes are listed here. The format follows
 - The page no longer grows wider than a phone screen once a config loads
 - `{}` or servers without the `mcpServers` wrapper get an error instead of a green OK, and `~/.claude.json` says its project servers aren't checked
 - Long values no longer spill out of the Problems list, and scrollbars are dark
+- Secrets are now also masked in args (`--api-key sk-...`, `--token=...`), url query strings (`?api_key=...`) and Cookie headers, with a warning for each
+- A single backslash in a Windows path, and curly quotes, each get their own plain-English fix
+- npx run as a full Windows path (`C:\...\npx.cmd`) or through `cmd /c npx` is checked for pinned versions too
+- Claude Code's `"type": "streamable-http"` keeps its spelling instead of becoming `"http"`
 
 ### Changed
 

@@ -1,5 +1,5 @@
 import { TOOL_LABELS, type ToolId } from '../model'
-import { looksSecret } from '../secrets'
+import { isSecretFlag, looksSecret } from '../secrets'
 
 /** A warning about one server, before it is given a line number. */
 export interface ServerWarning {
@@ -20,6 +20,29 @@ const HAS_VARIABLE = /\$\{[^}]+\}/
 
 function variableFor(format: ToolId, name: string): string {
   return format === 'claude-code' ? `\${${name}}` : `\${env:${name}}`
+}
+
+/** A name like "LINEAR_TOKEN" from a server name and a suffix. */
+function envName(server: string, suffix: string): string {
+  const base = server.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+  return base ? `${base}_${suffix}` : suffix
+}
+
+/** "npx", "npx.cmd" or "C:\\Program Files\\nodejs\\npx.cmd" all run npx. */
+function isNpx(command: string): boolean {
+  const base = command.split(/[\\/]/).pop()?.toLowerCase() ?? ''
+  return base === 'npx' || base === 'npx.cmd' || base === 'npx.exe'
+}
+
+/** The args npx gets, also when started through Windows' cmd /c npx ... */
+function npxArgs(command: unknown, args: unknown): unknown[] | undefined {
+  if (typeof command !== 'string' || !Array.isArray(args)) return undefined
+  if (isNpx(command)) return args
+  const base = command.split(/[\\/]/).pop()?.toLowerCase()
+  if ((base === 'cmd' || base === 'cmd.exe') && /^\/c$/i.test(String(args[0])) && typeof args[1] === 'string' && isNpx(args[1])) {
+    return args.slice(2)
+  }
+  return undefined
 }
 
 function isRelativePath(command: string): boolean {
@@ -70,8 +93,9 @@ export function serverWarnings(name: string, server: Record<string, unknown>, fo
     })
   }
 
-  if (server.command === 'npx' && Array.isArray(server.args)) {
-    const spec = npxPackage(server.args)
+  const forNpx = npxArgs(server.command, server.args)
+  if (forNpx) {
+    const spec = npxPackage(forNpx)
     if (spec && !isPinned(spec)) {
       const bare = spec.replace(/(.)@[^/]*$/, '$1')
       warnings.push({
@@ -95,10 +119,30 @@ export function serverWarnings(name: string, server: Record<string, unknown>, fo
       if (value && looksSecret(key) && !HAS_VARIABLE.test(value)) {
         warnings.push({
           field: 'headers',
-          message: `${label}: the ${key} header is pasted as plain text. Use a variable instead, like ${variableFor(format, 'API_TOKEN')}, so the secret stays out of this file.`,
+          message: `${label}: the ${key} header is pasted as plain text. Use a variable instead, like ${
+            /^authorization$/i.test(key) && /^bearer\s/i.test(value)
+              ? `"Bearer ${variableFor(format, envName(name, 'TOKEN'))}"`
+              : variableFor(format, envName(name, key.toUpperCase().replace(/[^A-Z0-9]+/g, '_')))
+          }, so the secret stays out of this file.`,
         })
       }
     }
+  }
+
+  // A secret in args shows up in the list of running processes.
+  if (Array.isArray(server.args)) {
+    const args = server.args
+    args.forEach((arg, i) => {
+      if (typeof arg !== 'string') return
+      const eq = arg.indexOf('=')
+      const flag = eq > 0 ? arg.slice(0, eq) : arg
+      const value = eq > 0 ? arg.slice(eq + 1) : args[i + 1]
+      if (!isSecretFlag(flag) || typeof value !== 'string' || !value || HAS_VARIABLE.test(value)) return
+      warnings.push({
+        field: 'args',
+        message: `${label}: ${flag} gets a secret as plain text in args, where anyone who can list running processes can read it. If the server reads it from an environment variable, move it to env instead.`,
+      })
+    })
   }
 
   for (const field of Object.keys(server)) {

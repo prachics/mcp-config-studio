@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "python-tool": {
+      "command": "python",
+      "args": ["-c", "import server; server.run(name=\"my \\\"quoted\\\" tool\")", "--label=\"a b\"", "it's fine"],
+      "env": { "GREETING": "say \"hi\"", "API_KEY": "sk-not-real-\"quoted\"" }
+    }
+  }
+}

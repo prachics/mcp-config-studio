@@ -24,6 +24,9 @@ const CLOSE_BRACE_EXPECTED = 7
 const CLOSE_BRACKET_EXPECTED = 8
 const INVALID_COMMENT_TOKEN = 10
 const UNEXPECTED_END_OF_STRING = 12
+const INVALID_ESCAPE_CHARACTER = 15
+
+const CURLY_QUOTES = /[\u201C\u201D\u2018\u2019]/
 
 function previousNonSpace(text: string, offset: number): string {
   for (let i = offset - 1; i >= 0; i--) {
@@ -35,6 +38,12 @@ function previousNonSpace(text: string, offset: number): string {
 /** Explain a parse error in plain English, naming the likely fix. */
 function explain(text: string, error: ParseError): string {
   const next = text[error.offset] ?? ''
+  if (CURLY_QUOTES.test(next)) {
+    return 'these are curly quotes (“ ”), which a word processor or chat app adds. Replace them with straight double quotes (").'
+  }
+  if (error.error === INVALID_ESCAPE_CHARACTER || (next === '\\' && error.error !== UNEXPECTED_END_OF_STRING)) {
+    return 'a single backslash starts an escape in JSON. In Windows paths write each one twice, like "C:\\\\Users\\\\me".'
+  }
   if (
     (error.error === PROPERTY_NAME_EXPECTED || error.error === VALUE_EXPECTED) &&
     previousNonSpace(text, error.offset) === ','

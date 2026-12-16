@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "linear": {
+      "type": "streamable-http",
+      "url": "https://mcp.linear.app/mcp",
+      "headers": { "Authorization": "Bearer ${LINEAR_TOKEN}", "X-Request-Source": "mcp \"studio\"" }
+    },
+    "legacy": {
+      "type": "sse",
+      "url": "https://legacy.example.com/sse?api_key=${LEGACY_KEY:-}&region=eu",
+      "headers": { "X-Api-Key": "${LEGACY_KEY}" }
+    },
+    "local": {
+      "command": "C:\\Tools\\mcp server\\server.exe",
+      "args": ["--config", "C:\\Users\\Jane Doe\\.config\\mcp\\config.json"],
+      "env": { "TOKEN": "${MY_TOKEN}" }
+    }
+  }
+}
