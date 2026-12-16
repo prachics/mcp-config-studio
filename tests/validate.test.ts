@@ -33,7 +33,7 @@ const errorsOnly = (text: string, tool: ToolId) => validate(text, tool).filter((
 
 describe('validate: one broken fixture per rule', () => {
   it.each(cases)('%s %s', (tool, file, line, message) => {
-    expect(errorsOnly(readFixture(tool, file), tool)).toEqual([{ severity: 'error', line, message }])
+    expect(errorsOnly(readFixture(tool, file), tool)).toMatchObject([{ severity: 'error', line, message }])
   })
 })
 
@@ -66,7 +66,7 @@ describe('validate: other cases', () => {
 
   it('reports a server that is not an object', () => {
     expect(validate('{"mcpServers": {"a": "npx"}}', 'cursor')).toEqual([
-      { severity: 'error', line: 1, message: '"a" must be an object with a command or a url.' },
+      { severity: 'error', line: 1, message: '"a" must be an object with a command or a url.', server: 'a' },
     ])
   })
 })
