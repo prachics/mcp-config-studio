@@ -34,10 +34,12 @@ when a server won't start or when setting up a new tool.
 |---|---|---|---|---|
 | Claude Desktop | `claude_desktop_config.json` in `~/Library/Application Support/Claude/` (macOS), `%APPDATA%\Claude\` (Windows), `~/.config/Claude/` (Linux) | `mcpServers` | Not in this file (added as Connectors in the app) | None |
 | Claude Code | `.mcp.json` at project root (shared); user and local scope live in `~/.claude.json` | `mcpServers` | `type: "http"` (or `sse`, deprecated; `ws`); no `type` means stdio | `${VAR}`, `${VAR:-default}` |
-| Cursor | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global) | `mcpServers` | `url` + `headers`, `type` optional | `${env:NAME}`, `${userHome}`, `${workspaceFolder}` |
+| Cursor | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global) | `mcpServers` | `url` + `headers` (no `type` needed); optional `auth` with `CLIENT_ID`, `CLIENT_SECRET`, `scopes` | `${env:NAME}`, `${userHome}`, `${workspaceFolder}`, `${workspaceFolderBasename}`, `${pathSeparator}`, `${/}` |
 | VS Code | `.vscode/mcp.json` (workspace) or user-profile `mcp.json` | `servers` (plus optional `inputs`) | `type: "http"` or `"sse"` + `url` | `${input:id}` prompts, `${env:NAME}` |
 
-Cursor's format must be re-checked before step 4: its docs URL now redirects.
+Cursor re-checked on 16 Dec 2026: cursor.com/docs/mcp now redirects to
+docs.grok.com/build/agents-window/mcp, which still documents `.cursor/mcp.json`.
+Stdio servers there need `type: "stdio"`; `envFile` works for stdio only.
 
 ## User flows
 1. Fix a broken config: user lands on /, pastes JSON into the left pane. The app
@@ -67,7 +69,9 @@ Errors (block export):
   (VS Code also allows numbers and null in env)
 - url is not a valid http(s) URL
 - Claude Code: url with no type; type not in http, sse, ws, streamable-http
-- VS Code: stdio server with no type; ${input:id} used but no matching inputs entry
+- VS Code and Cursor: stdio server with no type (warning only for Cursor, since
+  older Cursor versions accepted it)
+- VS Code: ${input:id} used but no matching inputs entry
 - Claude Desktop: remote url server (not supported in this file)
 
 Warnings (allow export):
