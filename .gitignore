@@ -30,3 +30,6 @@ dist-ssr
 
 # Test coverage
 coverage
+
+# Demo clip copies for social posts (made by scripts/record-demo.mjs)
+demo-out

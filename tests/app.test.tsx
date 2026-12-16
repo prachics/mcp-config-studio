@@ -210,3 +210,15 @@ describe('App landing', () => {
     expect(screen.getByText('No problems found.')).toBeTruthy()
   })
 })
+
+describe('App demo clip', () => {
+  it('shows the muted, looping demo clip with a poster and both formats', () => {
+    render(<App />)
+    const video = screen.getByLabelText(/^Demo: fixing a missing comma/) as HTMLVideoElement
+    expect(video.muted).toBe(true)
+    expect(video.loop).toBe(true)
+    expect(video.getAttribute('poster')).toBe('/demo/poster.webp')
+    const sources = [...video.querySelectorAll('source')].map((s) => s.getAttribute('src'))
+    expect(sources).toEqual(['/demo/demo.webm', '/demo/demo.mp4'])
+  })
+})

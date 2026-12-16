@@ -49,3 +49,12 @@ Tick the box when the check passes.
       Check: Lighthouse score 90+ on the deployed URL.
 - [ ] 16. README with clip, live link, features, how to run, stack. Tag v1.0.0.
       Check: a friend who has never seen it fixes a broken config in under 60 seconds.
+
+## Phase 5: Polish the landing page
+- [x] 17. Record a 30-second demo clip from the real app (scripts/record-demo.mjs)
+      and autoplay it, muted and looping, at the top of the page.
+      Check: the clip plays on load, has a poster, and stays paused with reduced motion.
+- [ ] 18. Feature sections with real screenshots, and a closing call to action.
+      Check: each feature has a still from the clip; the page looks right on a phone.
+- [ ] 19. Share previews: a 1200x630 image and Open Graph and X meta tags.
+      Check: the link preview shows the image, title and promise.
