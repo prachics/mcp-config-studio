@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "local": {
+      "type": "stdio",
+      "command": "./bin/server"
+    }
+  }
+}

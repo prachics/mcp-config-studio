@@ -27,3 +27,14 @@ describe('App', () => {
     expect(screen.getByText('1 error')).toBeTruthy()
   })
 })
+
+describe('App warnings', () => {
+  it('counts errors and warnings separately', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'cursor' } })
+    // The example's servers have no "type", and one has a plain token.
+    expect(screen.getByText('3 warnings')).toBeTruthy()
+    expect(screen.queryByText(/error/)).toBeNull()
+  })
+})

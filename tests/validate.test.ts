@@ -29,9 +29,11 @@ const cases: [ToolId, string, number, string][] = [
   ['vscode', 'broken-missing-input.json', 4, '"github" uses ${input:github-token}, but "inputs" has no entry with "id": "github-token".'],
 ]
 
+const errorsOnly = (text: string, tool: ToolId) => validate(text, tool).filter((p) => p.severity === 'error')
+
 describe('validate: one broken fixture per rule', () => {
   it.each(cases)('%s %s', (tool, file, line, message) => {
-    expect(validate(readFixture(tool, file), tool)).toEqual([{ severity: 'error', line, message }])
+    expect(errorsOnly(readFixture(tool, file), tool)).toEqual([{ severity: 'error', line, message }])
   })
 })
 
