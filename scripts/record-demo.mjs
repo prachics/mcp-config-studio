@@ -115,9 +115,13 @@ async function main() {
   const typeSlow = async (text) => page.keyboard.type(text, { delay: 55 })
   // Stills for the landing page, without the caption and pointer.
   const still = async (name) => {
-    await page.addStyleTag({ content: '#demo-caption, #demo-pointer { visibility: hidden !important; }' })
+    const hide = (v) =>
+      page.evaluate((value) => {
+        for (const id of ['demo-caption', 'demo-pointer']) document.getElementById(id).style.display = value
+      }, v)
+    await hide('none')
     await page.screenshot({ path: join(videoDir, `${name}.png`) })
-    await page.evaluate(() => document.querySelector('style:last-of-type').remove())
+    await hide('')
   }
 
   await page.goto(BASE)
