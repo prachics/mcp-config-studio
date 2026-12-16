@@ -47,7 +47,7 @@ export function Hero({ onPaste, onExample }: HeroProps) {
           <button
             type="button"
             onClick={onPaste}
-            className="rounded-lg bg-sky-600 px-5 py-2.5 font-medium text-white shadow-lg shadow-sky-950 hover:bg-sky-500"
+            className="rounded-lg bg-sky-700 px-5 py-2.5 font-medium text-white shadow-lg shadow-sky-950 hover:bg-sky-600"
           >
             Paste your config
           </button>
@@ -72,7 +72,7 @@ function DemoClip() {
           <span className="size-2.5 rounded-full bg-slate-700" />
           <span className="size-2.5 rounded-full bg-slate-700" />
           <span className="size-2.5 rounded-full bg-slate-700" />
-          <span className="ml-3 text-xs text-slate-500">mcp-config-studio.vercel.app</span>
+          <span className="ml-3 text-xs text-slate-400">mcp-config-studio.vercel.app</span>
         </div>
         <video
           // React sets muted as a property only; Safari needs the attribute to autoplay.
@@ -93,7 +93,7 @@ function DemoClip() {
           <source src="/demo/demo.mp4" type="video/mp4" />
         </video>
       </div>
-      <figcaption className="mt-3 text-center text-sm text-slate-500">
+      <figcaption className="mt-3 text-center text-sm text-slate-400">
         30 seconds: fix a broken Cursor config, add a server, export it for VS Code.
       </figcaption>
     </figure>
@@ -232,7 +232,7 @@ export function MoreInfo({ onPaste }: { onPaste: () => void }) {
           <button
             type="button"
             onClick={onPaste}
-            className="rounded-lg bg-sky-600 px-5 py-2.5 font-medium text-white hover:bg-sky-500"
+            className="rounded-lg bg-sky-700 px-5 py-2.5 font-medium text-white hover:bg-sky-600"
           >
             Paste your config
           </button>
