@@ -1,3 +1,6 @@
+import { looksSecret } from '../secrets'
+import { SecretInput } from './SecretInput'
+
 interface Props {
   label: string
   values: Record<string, string>
@@ -37,13 +40,22 @@ export function KeyValueRows({ label, values, onChange, keyPlaceholder, valuePla
             value={key}
             onChange={(e) => update(i, e.target.value, value)}
           />
-          <input
-            aria-label={`${label} value ${i + 1}`}
-            className="field flex-1 font-mono"
-            placeholder={valuePlaceholder}
-            value={value}
-            onChange={(e) => update(i, key, e.target.value)}
-          />
+          {looksSecret(key) ? (
+            <SecretInput
+              label={`${label} value ${i + 1}`}
+              placeholder={valuePlaceholder}
+              value={value}
+              onChange={(v) => update(i, key, v)}
+            />
+          ) : (
+            <input
+              aria-label={`${label} value ${i + 1}`}
+              className="field flex-1 font-mono"
+              placeholder={valuePlaceholder}
+              value={value}
+              onChange={(e) => update(i, key, e.target.value)}
+            />
+          )}
           <button type="button" className="icon-button" aria-label={`Remove ${key || 'row'}`} onClick={() => remove(i)}>
             ×
           </button>
