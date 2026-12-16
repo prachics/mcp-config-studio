@@ -18,6 +18,7 @@ export default function App() {
   const [text, setText] = useState(saved.text)
   const [chosen, setChosen] = useState<ToolId | undefined>(saved.chosen)
   const [selected, setSelected] = useState<string | undefined>()
+  const [showSecrets, setShowSecrets] = useState(false)
   const editor = useRef<JsonEditorHandle>(null)
   useEffect(() => saveState({ text, chosen }), [text, chosen])
 
@@ -91,13 +92,17 @@ export default function App() {
           >
             Load example
           </button>
+          <label className="flex items-center gap-2 text-sm text-slate-300">
+            <input type="checkbox" checked={showSecrets} onChange={(e) => setShowSecrets(e.target.checked)} />
+            Show secrets
+          </label>
           <ClearButton onClear={clearEverything} disabled={isEmpty && !chosen} />
         </div>
       </header>
 
       <main className="grid flex-1 gap-4 p-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="h-[70vh] min-h-80" aria-label="Editor">
-          <JsonEditor ref={editor} value={text} onChange={setText} />
+          <JsonEditor ref={editor} value={text} onChange={setText} hideSecrets={!showSecrets} />
         </section>
         <section aria-label="Problems and servers" className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
@@ -145,6 +150,7 @@ export default function App() {
                 config={analysis.config}
                 source={analysis.format}
                 errorCount={errorCount}
+                hideSecrets={!showSecrets}
               />
             </div>
           )}
