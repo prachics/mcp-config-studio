@@ -222,3 +222,16 @@ describe('App demo clip', () => {
     expect(sources).toEqual(['/demo/demo.webm', '/demo/demo.mp4'])
   })
 })
+
+describe('App feature sections', () => {
+  it('shows a described screenshot for each feature and a closing call to action', () => {
+    render(<App />)
+    for (const name of ['Find the broken line', 'Edit without touching JSON', 'Convert to any tool']) {
+      expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy()
+    }
+    const shots = screen.getAllByRole('img').filter((img) => img.getAttribute('src')?.startsWith('/demo/shot-'))
+    expect(shots).toHaveLength(3)
+    for (const shot of shots) expect(shot.getAttribute('alt')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Star on GitHub' })).toBeTruthy()
+  })
+})

@@ -102,16 +102,28 @@ function DemoClip() {
 
 const FEATURES = [
   {
+    eyebrow: 'Check',
     title: 'Find the broken line',
-    body: 'It works out which tool your file is for and explains every problem in plain English, with the line to fix.',
+    body: 'It works out which tool your file is for and explains every problem in plain English. Click a problem to jump to the line that needs fixing.',
+    points: ['Spots Claude Desktop, Claude Code, Cursor and VS Code files', 'Missing commas, wrong types, risky unpinned packages'],
+    image: '/demo/shot-problems.webp',
+    alt: 'A Cursor config with a red problem: line 8, a comma is missing between two items',
   },
   {
+    eyebrow: 'Edit',
     title: 'Edit without touching JSON',
-    body: 'Each server is a card with a form for its command, args, env, url and headers. The JSON updates as you type.',
+    body: 'Each server is a card with a form for its command, args, env, url and headers. The JSON updates as you type, and keys stay hidden as dots.',
+    points: ['Add, rename, duplicate and delete servers', 'Secret-looking values are masked until you show them'],
+    image: '/demo/shot-form.webp',
+    alt: 'The edit form for a new server next to the JSON it writes, with the API token shown as dots',
   },
   {
-    title: 'Export to any tool',
-    body: 'One click turns a Claude Desktop config into Cursor or VS Code format, with the path to save it and notes on what changed.',
+    eyebrow: 'Export',
+    title: 'Convert to any tool',
+    body: 'One click turns a config into the shape another tool wants, with the path to save it and notes on what changed.',
+    points: ['"mcpServers" becomes "servers" for VS Code', '${VAR} becomes ${env:VAR} where it has to'],
+    image: '/demo/shot-export.webp',
+    alt: 'The export panel with VS Code picked, the converted JSON, and the .vscode/mcp.json save path',
   },
 ]
 
@@ -128,18 +140,38 @@ const COMPARISON: [string, string, string, string][] = [
 export function MoreInfo({ onPaste }: { onPaste: () => void }) {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-20 px-6 py-20">
-      <section aria-labelledby="features" className="flex flex-col gap-6">
-        <h2 id="features" className="text-2xl font-semibold">
-          What it does
+      <section aria-labelledby="features" className="flex flex-col gap-16">
+        <h2 id="features" className="text-center text-3xl font-semibold tracking-tight">
+          Three steps, one tab
         </h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <div key={feature.title} className="rounded-lg border border-slate-800 p-5">
-              <h3 className="mb-2 font-medium">{feature.title}</h3>
-              <p className="text-sm text-slate-400">{feature.body}</p>
+        {FEATURES.map((feature, i) => (
+          <div key={feature.title} className="grid items-center gap-8 md:grid-cols-5">
+            <div className={`flex flex-col gap-3 md:col-span-2 ${i % 2 ? 'md:order-2' : ''}`}>
+              <p className="text-sm font-medium text-sky-400">{feature.eyebrow}</p>
+              <h3 className="text-2xl font-semibold tracking-tight">{feature.title}</h3>
+              <p className="text-slate-300">{feature.body}</p>
+              <ul className="flex flex-col gap-1.5 text-sm text-slate-400">
+                {feature.points.map((point) => (
+                  <li key={point} className="flex gap-2">
+                    <span aria-hidden="true" className="text-sky-400">
+                      ✓
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
             </div>
-          ))}
-        </div>
+            <img
+              src={feature.image}
+              alt={feature.alt}
+              width={1280}
+              height={720}
+              loading="lazy"
+              decoding="async"
+              className="w-full rounded-xl border border-slate-800 shadow-xl shadow-black/40 md:col-span-3"
+            />
+          </div>
+        ))}
       </section>
 
       <section aria-labelledby="compare" className="flex flex-col gap-6">
@@ -193,11 +225,21 @@ export function MoreInfo({ onPaste }: { onPaste: () => void }) {
         </p>
       </section>
 
-      <section className="flex flex-col items-center gap-4 text-center">
-        <h2 className="text-3xl font-semibold">Stop breaking your MCP config.</h2>
-        <button type="button" onClick={onPaste} className="rounded-md bg-sky-700 px-4 py-2 font-medium hover:bg-sky-800">
-          Paste your config
-        </button>
+      <section className="flex flex-col items-center gap-5 rounded-2xl border border-slate-800 bg-[radial-gradient(ellipse_at_top,rgba(14,165,233,0.15),transparent_70%)] px-6 py-14 text-center">
+        <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Stop breaking your MCP config.</h2>
+        <p className="max-w-md text-slate-300">Free, open source and nothing to install. Your config never leaves this tab.</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={onPaste}
+            className="rounded-lg bg-sky-600 px-5 py-2.5 font-medium text-white hover:bg-sky-500"
+          >
+            Paste your config
+          </button>
+          <a href={REPO_URL} className="rounded-lg bg-slate-800 px-5 py-2.5 hover:bg-slate-700">
+            Star on GitHub
+          </a>
+        </div>
       </section>
     </div>
   )
