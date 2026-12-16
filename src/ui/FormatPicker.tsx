@@ -18,7 +18,7 @@ interface Props {
 export function FormatPicker({ detected, chosen, onChoose }: Props) {
   const current = chosen ?? detected
   return (
-    <label className="flex items-center gap-2 text-sm text-slate-300">
+    <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-300">
       <span>{chosen ? 'Checking as' : 'Detected'}</span>
       <select
         className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
@@ -34,7 +34,7 @@ export function FormatPicker({ detected, chosen, onChoose }: Props) {
           </option>
         ))}
       </select>
-      {current !== 'unknown' && <code className="text-xs text-slate-500">{FILE_HINTS[current]}</code>}
+      {current !== 'unknown' && <code className="break-all text-xs text-slate-500">{FILE_HINTS[current]}</code>}
     </label>
   )
 }

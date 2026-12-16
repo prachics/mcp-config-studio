@@ -145,7 +145,7 @@ export function MoreInfo({ onPaste }: { onPaste: () => void }) {
           Three steps, one tab
         </h2>
         {FEATURES.map((feature, i) => (
-          <div key={feature.title} className="grid items-center gap-8 md:grid-cols-5">
+          <div key={feature.title} className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-5">
             <div className={`flex flex-col gap-3 md:col-span-2 ${i % 2 ? 'md:order-2' : ''}`}>
               <p className="text-sm font-medium text-sky-400">{feature.eyebrow}</p>
               <h3 className="text-2xl font-semibold tracking-tight">{feature.title}</h3>

@@ -293,3 +293,15 @@ describe('App duplicate server names (audit bug 2)', () => {
     expect(screen.getByText('1 error')).toBeTruthy()
   })
 })
+
+describe('App on phones (audit bug 3)', () => {
+  // jsdom has no layout, so this checks the rule that fixes it: a grid
+  // column of plain "1fr" grows to fit long code, which made the page 803px
+  // wide on a 390px phone. minmax(0, 1fr) lets it shrink instead.
+  it('uses shrinkable grid columns for the editor area and the server cards', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+    expect(screen.getByRole('main').className).toContain('grid-cols-[minmax(0,1fr)]')
+    expect(screen.getByRole('list', { name: 'Servers' }).className).toContain('grid-cols-[minmax(0,1fr)]')
+  })
+})

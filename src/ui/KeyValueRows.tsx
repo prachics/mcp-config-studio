@@ -35,7 +35,7 @@ export function KeyValueRows({ label, values, onChange, keyPlaceholder, valuePla
         <div key={i} className="flex gap-2">
           <input
             aria-label={`${label} name ${i + 1}`}
-            className="field w-2/5 font-mono"
+            className="field w-2/5 min-w-0 shrink-0 font-mono"
             placeholder={keyPlaceholder}
             value={key}
             onChange={(e) => update(i, e.target.value, value)}
@@ -50,7 +50,7 @@ export function KeyValueRows({ label, values, onChange, keyPlaceholder, valuePla
           ) : (
             <input
               aria-label={`${label} value ${i + 1}`}
-              className="field flex-1 font-mono"
+              className="field min-w-0 flex-1 font-mono"
               placeholder={valuePlaceholder}
               value={value}
               onChange={(e) => update(i, key, e.target.value)}
