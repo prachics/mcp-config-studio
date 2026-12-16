@@ -158,3 +158,33 @@ describe('App saving', () => {
     expect(localStorage.getItem('mcp-studio:v1')).toBeNull()
   })
 })
+
+describe('App export', () => {
+  const loadExample = () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Load example' }))
+  }
+
+  it('exports for VS Code with servers, the path and Copy', async () => {
+    const writes: string[] = []
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (t: string) => void writes.push(t) },
+      configurable: true,
+    })
+    loadExample()
+    fireEvent.click(screen.getByRole('tab', { name: 'VS Code' }))
+    const output = screen.getByLabelText('VS Code config').textContent ?? ''
+    expect(JSON.parse(output).servers.github.type).toBe('stdio')
+    expect(screen.getByText('<workspace>/.vscode/mcp.json')).toBeTruthy()
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy' })))
+    expect(writes).toEqual([output])
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
+  })
+
+  it('blocks export while there are errors', () => {
+    loadExample()
+    fireEvent.click(screen.getByRole('button', { name: /filesystem/ }))
+    fireEvent.change(screen.getByLabelText('Transport'), { target: { value: 'http' } })
+    expect(screen.getByText(/before exporting/)).toBeTruthy()
+  })
+})
