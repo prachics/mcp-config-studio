@@ -1,0 +1,165 @@
+import { APP_NAME, REPO_URL } from '../site'
+
+const TOOLS = 'Claude Desktop, Claude Code, Cursor and VS Code'
+
+export function Nav() {
+  return (
+    <nav className="flex items-center justify-between px-6 py-4" aria-label="Main">
+      <a href="/" className="font-semibold tracking-tight">
+        {APP_NAME}
+      </a>
+      <div className="flex items-center gap-4 text-sm">
+        <a href={REPO_URL} className="text-slate-300 hover:text-white">
+          GitHub
+        </a>
+        <a href="#editor" className="rounded-md bg-slate-800 px-3 py-1.5 hover:bg-slate-700">
+          Open the editor
+        </a>
+      </div>
+    </nav>
+  )
+}
+
+interface HeroProps {
+  onPaste: () => void
+  onExample: () => void
+}
+
+export function Hero({ onPaste, onExample }: HeroProps) {
+  return (
+    <section className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-6 pt-10 pb-12 text-center">
+      <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+        Fix and convert MCP configs for every AI tool.
+      </h1>
+      <p className="text-lg text-slate-300">Nothing leaves your browser.</p>
+      <p className="text-slate-400">{TOOLS}. Free and open source.</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button type="button" onClick={onPaste} className="rounded-md bg-sky-700 px-4 py-2 font-medium hover:bg-sky-800">
+          Paste your config
+        </button>
+        <button type="button" onClick={onExample} className="rounded-md bg-slate-800 px-4 py-2 hover:bg-slate-700">
+          Load an example
+        </button>
+      </div>
+    </section>
+  )
+}
+
+const FEATURES = [
+  {
+    title: 'Find the broken line',
+    body: 'It works out which tool your file is for and explains every problem in plain English, with the line to fix.',
+  },
+  {
+    title: 'Edit without touching JSON',
+    body: 'Each server is a card with a form for its command, args, env, url and headers. The JSON updates as you type.',
+  },
+  {
+    title: 'Export to any tool',
+    body: 'One click turns a Claude Desktop config into Cursor or VS Code format, with the path to save it and notes on what changed.',
+  },
+]
+
+const COMPARISON: [string, string, string, string][] = [
+  ['', APP_NAME, 'Desktop config apps', 'Editing JSON by hand'],
+  ['Nothing to install', 'Yes', 'No', 'Yes'],
+  ['Works in the browser', 'Yes', 'No', 'n/a'],
+  ['Errors in plain English', 'Yes', 'Varies', 'No'],
+  ['Converts between tools', 'All 4', 'Varies', 'By hand'],
+  ['Keys stay on your machine', 'Yes', 'Yes', 'Yes'],
+  ['Open source', 'Yes (MIT)', 'Varies', 'n/a'],
+]
+
+export function MoreInfo({ onPaste }: { onPaste: () => void }) {
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-20 px-6 py-20">
+      <section aria-labelledby="features" className="flex flex-col gap-6">
+        <h2 id="features" className="text-2xl font-semibold">
+          What it does
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {FEATURES.map((feature) => (
+            <div key={feature.title} className="rounded-lg border border-slate-800 p-5">
+              <h3 className="mb-2 font-medium">{feature.title}</h3>
+              <p className="text-sm text-slate-400">{feature.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="compare" className="flex flex-col gap-6">
+        <h2 id="compare" className="text-2xl font-semibold">
+          How it compares
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-800">
+                {COMPARISON[0].map((cell, i) => (
+                  <th key={i} scope="col" className={`py-2 pr-4 font-medium ${i === 1 ? 'text-sky-300' : 'text-slate-300'}`}>
+                    {cell}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON.slice(1).map(([label, ...cells]) => (
+                <tr key={label} className="border-b border-slate-900">
+                  <th scope="row" className="py-2 pr-4 font-normal text-slate-400">
+                    {label}
+                  </th>
+                  {cells.map((cell, i) => (
+                    <td key={i} className={`py-2 pr-4 ${i === 0 ? 'text-slate-100' : 'text-slate-400'}`}>
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy" className="flex flex-col gap-4">
+        <h2 id="privacy" className="text-2xl font-semibold">
+          Your keys never leave this tab
+        </h2>
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-slate-300">
+          <li>There is no server: the whole app runs in your browser, so there is nowhere to send your config.</li>
+          <li>Your work is saved only in this browser, and Clear everything removes it.</li>
+          <li>Secret values are hidden on screen until you choose to show them.</li>
+        </ul>
+        <p className="text-slate-400">
+          Don't take our word for it:{' '}
+          <a href={REPO_URL} className="text-sky-400 underline underline-offset-2">
+            read the source code
+          </a>
+          .
+        </p>
+      </section>
+
+      <section className="flex flex-col items-center gap-4 text-center">
+        <h2 className="text-3xl font-semibold">Stop breaking your MCP config.</h2>
+        <button type="button" onClick={onPaste} className="rounded-md bg-sky-700 px-4 py-2 font-medium hover:bg-sky-800">
+          Paste your config
+        </button>
+      </section>
+    </div>
+  )
+}
+
+export function Footer() {
+  return (
+    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-6 py-6 text-sm text-slate-400">
+      <span>Made by Prachi</span>
+      <span className="flex gap-4">
+        <a href={REPO_URL} className="hover:text-slate-200">
+          GitHub
+        </a>
+        <a href={`${REPO_URL}/blob/main/LICENSE`} className="hover:text-slate-200">
+          MIT License
+        </a>
+      </span>
+    </footer>
+  )
+}
