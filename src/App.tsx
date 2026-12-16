@@ -153,6 +153,7 @@ export default function App() {
                     onRename={rename}
                     onDuplicate={duplicate}
                     onDelete={remove}
+                    hideSecrets={!showSecrets}
                   />
                 ))}
             </div>

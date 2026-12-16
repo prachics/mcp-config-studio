@@ -19,6 +19,13 @@ const HAS_VARIABLE = /\$\{[^}]+\}/
 /** A query parameter in a url, like ?api_key=abc or &token=abc. */
 const QUERY_PARAM = /[?&]([^=&#\s"]+)=([^&#\s"]*)/g
 
+/** Replace secret query parameter values in a url with dots, for display only. */
+export function maskUrlSecrets(url: string): string {
+  return url.replace(QUERY_PARAM, (whole, name: string, value: string) =>
+    value && looksSecret(name) && !HAS_VARIABLE.test(value) ? whole.slice(0, whole.length - value.length) + '•'.repeat(Math.min(value.length, 12)) : whole,
+  )
+}
+
 /** A secret value's position in the text, not counting its quotes. */
 export interface SecretRange {
   from: number

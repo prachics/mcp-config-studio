@@ -24,6 +24,7 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- "Copy start command" for each server: the exact command for macOS/Linux, PowerShell or Command Prompt, with env vars, working folder and quoting, plus an MCP Inspector command that lists the server's tools (remote servers get the Inspector check with their headers)
 - An Undo button for the editor, which also undoes changes made in the form
 - An app icon, a sticky nav with section links, a skip link, video controls and a trust line under the main button
 

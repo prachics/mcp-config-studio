@@ -31,6 +31,10 @@ export the exact JSON for any other tool.
   plain text, relative paths, unknown fields and deprecated transports.
 - **Secrets hidden on screen.** Token and key values show as dots in the editor
   and export preview until you choose to show them. Handy for screen sharing.
+- **Prove it starts.** Each server has a "Copy start command" for macOS/Linux,
+  PowerShell and Command Prompt, with its env and quoting done for you, plus an
+  [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector/cli)
+  command that lists its tools. Nothing runs from the page.
 
 ## Supported tools
 
