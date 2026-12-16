@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "sentry": {
+      "url": "https://mcp.sentry.dev/mcp",
+      "headers": { "Authorization": "Bearer ${env:SENTRY_TOKEN}", "X-Org": "my \"org\"" }
+    },
+    "filesystem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "${workspaceFolder}", "C:\\Users\\Jane Doe\\Shared Files"],
+      "env": { "API_KEY": "${env:FS_KEY}" }
+    }
+  }
+}
